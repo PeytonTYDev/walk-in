@@ -1,0 +1,4 @@
+# The MCP connection is public on purpose: customers connect with no sign-in.
+# It is read-only, and the tables only allow reading.
+[functions.mcp]
+verify_jwt = false
