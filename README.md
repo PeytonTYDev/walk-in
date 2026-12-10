@@ -7,6 +7,18 @@ Visit an artist's studio from your own AI chat.
 
 Built at Supabase Builder Day Seoul, 10 December 2026. The studio (Halden Print Studio), the artist and the prints are invented demo data. The connection and the database are real.
 
+## In a real Claude chat
+
+These are screenshots from Claude with the studio's connection added, taken on the day.
+
+Asking what the studio can do. Claude calls the welcome guide and shows the featured prints:
+
+![Claude showing the studio's featured prints with prices and stock, then explaining what you can ask](screens/claude-welcome.jpg)
+
+Asking for the story behind one print:
+
+![Claude showing the First Bus print with its price, stock and concept, then telling its story](screens/claude-first-bus.jpg)
+
 ## The idea
 
 Give a creative artist the same technology a tech company has.
@@ -108,7 +120,7 @@ Each piece is one row, a listing with: product name, title, description, concept
 ## Known limits
 
 - One demo studio only. There is no screen for an artist to add their own pieces yet.
-- Pictures appear in the chat only in tools that support MCP Apps. Elsewhere the customer gets image links. The picture panel has been tested in a stand-in host, not yet confirmed inside Claude.
+- Pictures appear in the chat only in tools that support MCP Apps. Elsewhere the customer gets image links. The picture panel is confirmed working in Claude (see the screenshots above); other tools have not been tried.
 - Search matches plain English letters. Titles in Korean or with accents are only found when typed exactly.
 - Customers add the connector by hand today.
 - A connection cannot speak first. The welcome guide appears on the customer's first message.
