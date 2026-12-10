@@ -140,7 +140,7 @@ Checked against the code in this repo on 10 Dec 2026. The address answered when 
 - Images are files inside the code. There is no upload, and one image per piece.
 - Prices are whole US dollars. Sizes are free text. Every piece must be an edition.
 - Search reads only the letters a to z and digits. A title in Korean, or a word with an accent, is found only when typed in full and exactly.
-- The address is long, with a random project code. The page lives under a different name (ask-the-studio) from the project (Walk In).
+- The address is long, with a random project code.
 - No limit on requests. No count of questions asked.
 
 ### (b) The next version

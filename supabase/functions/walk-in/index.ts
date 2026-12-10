@@ -12,7 +12,7 @@ const READ_KEY =
   Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ??
   Deno.env.get("PUBLISHABLE_KEY") ??
   "";
-const SITE_URL = (Deno.env.get("SITE_URL") ?? "https://ask-the-studio.vercel.app").replace(/\/$/, "");
+const SITE_URL = (Deno.env.get("SITE_URL") ?? "https://walk-in-studio.vercel.app").replace(/\/$/, "");
 
 const SERVER_INFO = { name: "walk-in", title: "Halden Print Studio", version: "1.0.0" };
 const SUPPORTED_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
