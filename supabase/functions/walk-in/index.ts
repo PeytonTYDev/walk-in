@@ -156,7 +156,7 @@ async function forPanel(out: Out) {
       if (bytes.length > 400_000) return;
       let bin = "";
       for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
-      images[p.slug] = `data:${res.headers.get("content-type") ?? "image/svg+xml"};base64,${btoa(bin)}`;
+      images[p.slug] = `data:${res.headers.get("content-type") ?? "image/jpeg"};base64,${btoa(bin)}`;
     } catch (_) { /* the panel falls back to the image link */ }
   }));
   return {

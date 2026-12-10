@@ -100,7 +100,7 @@ Each piece is one row, a listing with: product name, title, description, concept
 | `supabase/functions/walk-in/index.ts` | The public, read-only MCP server. Hand-written, no dependencies |
 | `supabase/functions/walk-in/view.ts` | The picture panel shown inside the chat (an MCP App) |
 | `supabase/schema.sql`, `supabase/migrations/` | Tables, read-only access rules, the image bucket and demo data |
-| `scripts/make-art.mjs`, `art/` | The demo prints, drawn by code in an abstract ink style. The copies people see are served from the `v2` folder of the public Supabase Storage bucket `art` |
+| `scripts/make-art.html`, `scripts/make-art.mjs`, `art/` | The demo prints, drawn by code as ink marbling. The copies people see are served from the `v3` folder of the public Supabase Storage bucket `art` |
 | `docs/product-brief.md` | The product brief and requirements |
 
 `config.js` holds only the publishable key, which is meant to be public and can only read. There are no secret keys in this project.
