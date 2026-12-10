@@ -88,7 +88,8 @@ async function db(path: string): Promise<any[]> {
   return await res.json();
 }
 
-const imageUrl = (p: any) => `${SITE_URL}/art/${p.image_path}`;
+// Product images are files in the public Storage bucket "art"; image_path is the file name.
+const imageUrl = (p: any) => `${SUPABASE_URL}/storage/v1/object/public/art/${p.image_path}`;
 const pageUrl = (p: any) => `${SITE_URL}/#${p.slug}`;
 const dims = (p: any) =>
   p.format === "digital"

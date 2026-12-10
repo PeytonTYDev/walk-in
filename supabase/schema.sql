@@ -302,3 +302,12 @@ insert into public.faqs (piece_slug, question, answer) values
   ('rain-chart-april', $copy$Is there a chart for other months?$copy$, $copy$Not yet. Ines plans one for October, if it rains enough to be interesting.$copy$),
   ('wind-study', $copy$Which way up does Wind Study hang?$copy$, $copy$Upright strokes at the top, flat ones at the bottom. If in doubt, the signature goes bottom right.$copy$);
 
+
+-- ---------------------------------------------------------------
+-- A public Storage bucket for the product images. Anyone can view the images;
+-- nobody can upload, change or delete through the public key (no write policies).
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('art', 'art', true, 5242880, array['image/svg+xml', 'image/png', 'image/jpeg', 'image/webp'])
+on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+comment on column public.pieces.image_path is 'File name of the product image in the public Storage bucket "art".';

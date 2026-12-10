@@ -73,6 +73,7 @@ Each piece is one row, a listing with: product name, title, description, concept
 | **Database** (Postgres) | Tables for the studio, the pieces and the questions people ask |
 | **Row Level Security** | The public can only read. No rule allows a change |
 | **Edge Functions** | One small function, `walk-in`, is the MCP connection customers add to their AI chat |
+| **Storage** | The product images are files in a public bucket, `art`. Each piece's `image_path` is its file name there |
 | **Realtime** | The studio page updates by itself when the owner changes a piece |
 | **Migrations and CLI** | The database structure is kept in `supabase/migrations` and applied with the Supabase CLI |
 
@@ -83,7 +84,7 @@ Each piece is one row, a listing with: product name, title, description, concept
 | `index.html`, `config.js` | The studio page: connect box, a chat walkthrough that calls the real connection, and the gallery read live from the database |
 | `supabase/functions/walk-in/index.ts` | The public, read-only MCP server. Hand-written, no dependencies |
 | `supabase/schema.sql`, `supabase/migrations/` | Tables, read-only access rules and demo data |
-| `scripts/make-art.mjs`, `art/` | The demo prints, drawn by code |
+| `scripts/make-art.mjs`, `art/` | The demo prints, drawn by code. The copies people see are served from the public Supabase Storage bucket `art` |
 | `docs/product-brief.md` | The product brief and requirements |
 
 `config.js` holds only the publishable key, which is meant to be public and can only read. There are no secret keys in this project.

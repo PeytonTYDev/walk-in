@@ -7,7 +7,7 @@
 <meta name="description" content="A small print studio you can connect to Claude or any AI chat tool. Ask about the prints, their stories, prices and how many are left, answered live from the artist's Supabase database.">
 <meta property="og:title" content="Walk In">
 <meta property="og:description" content="Big companies have connectors in AI chat. Here is a small artist's studio with one. Connect it and ask about the prints, live from Supabase.">
-<meta property="og:image" content="/art/low-tide-no-1.svg">
+<meta property="og:image" content="https://yxqvmdntfduaikhtravt.supabase.co/storage/v1/object/public/art/low-tide-no-1.svg">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <style>
@@ -366,6 +366,7 @@
           <li><b>Database</b> Postgres tables for the studio, the pieces and the questions people ask.</li>
           <li><b>Row Level Security</b> The public can only read. No rule allows a change.</li>
           <li><b>Edge Functions</b> One small function is the MCP connection customers add to their AI chat.</li>
+          <li><b>Storage</b> The product images are files in a public bucket. The page and the connection both show them from there.</li>
           <li><b>Realtime</b> This page updates by itself when the owner changes a piece.</li>
           <li><b>Migrations</b> The database structure is kept in the project and applied with the Supabase CLI.</li>
         </ul>
@@ -385,7 +386,7 @@
 </div>
 
 <script type="module">
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, MCP_URL } from "./config.js";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, MCP_URL, ART_URL } from "./config.js";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -433,7 +434,7 @@ $("ticker").innerHTML = Array(8).fill("<span><b>Find</b> a print</span><span><b>
 const thread = $("thread");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const img = (p) => `<img src="/art/${esc(p.image_path)}" alt="${esc(p.title)}: ${esc(p.short_description)}">`;
+const img = (p) => `<img src="${ART_URL}/${esc(p.image_path)}" alt="${esc(p.title)}: ${esc(p.short_description)}">`;
 const left = (p) => (p.remaining === 0 ? "sold out" : `${p.remaining} left of ${p.edition_size}`);
 const size = (p) => [p.width_cm, p.height_cm, p.depth_cm].filter((n) => n != null).join(" x ") + " cm";
 const bySlug = (slug) => [...pieces.values()].find((p) => p.slug === slug) || [...pieces.values()][0];
@@ -548,7 +549,7 @@ function badge(p) {
 
 function card(p) {
   return `<div class="tile-top"><span>${esc(p.series)}</span><span>${p.year}</span></div>
-    <div class="frame"><img src="/art/${esc(p.image_path)}" alt="${esc(p.title)}: ${esc(p.short_description)}" loading="lazy"></div>
+    <div class="frame"><img src="${ART_URL}/${esc(p.image_path)}" alt="${esc(p.title)}: ${esc(p.short_description)}" loading="lazy"></div>
     <div class="info">
       <h3>${esc(p.title)}<span>↗</span></h3>
       <div class="meta">${esc(p.technique)} · ${esc(p.size_cm)} cm</div>
