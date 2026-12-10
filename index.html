@@ -56,7 +56,35 @@
   .live { color: var(--soft); display: flex; align-items: center; gap: 9px; padding-bottom: 8px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
   .piece { background: var(--bg); display: flex; flex-direction: column; scroll-margin-top: 20px; transition: background .2s; position: relative; }
+  .piece { cursor: pointer; }
   .piece:hover { background: var(--panel); }
+  .piece:focus-visible { outline: 1px solid var(--ink); outline-offset: -1px; z-index: 1; }
+  dialog.listing { background: var(--bg); color: var(--ink); border: 1px solid var(--line-2); padding: 0; width: min(1040px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; }
+  dialog.listing::backdrop { background: rgba(0,0,0,.78); backdrop-filter: blur(3px); }
+  .l-bar { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; background: var(--bg); border-bottom: 1px solid var(--line); color: var(--soft); font: 400 10.5px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+  .l-bar button { background: none; border: 1px solid var(--line-2); color: var(--ink); font: inherit; text-transform: inherit; letter-spacing: inherit; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+  .l-bar button:hover { background: var(--ink); color: var(--bg); }
+  .l-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  .l-img { padding: 34px; display: flex; align-items: flex-start; justify-content: center; border-right: 1px solid var(--line); background: var(--panel); }
+  .l-img img { max-width: 100%; max-height: 62vh; background: #fff; position: sticky; top: 84px; }
+  .l-text { padding: 26px 26px 30px; min-width: 0; }
+  .l-text h3 { font: 300 clamp(30px, 4.2vw, 52px)/.95 var(--sans); text-transform: uppercase; letter-spacing: -0.045em; margin: 8px 0 8px; }
+  .l-text .pn { color: var(--soft); font-size: 13.5px; margin: 0 0 18px; }
+  .l-text .row { padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .l-text .row .price { font-size: 22px; }
+  .l-text h4 { font: 400 10.5px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--soft); margin: 24px 0 8px; }
+  .l-text p { margin: 0 0 10px; font-size: 15px; line-height: 1.55; color: #d6d6d2; }
+  .l-text p.concept { font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.4; color: var(--ink); }
+  .l-text dl { display: grid; grid-template-columns: auto 1fr; gap: 0; margin: 0; font-size: 13.5px; }
+  .l-text dt, .l-text dd { margin: 0; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .l-text dt { color: var(--soft); padding-right: 22px; font: 400 10.5px/1.9 var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+  .l-text .qa b { display: block; font-weight: 400; color: var(--ink); margin-bottom: 3px; }
+  .l-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+  .l-acts a { border: 1px solid var(--line-2); color: var(--ink); text-decoration: none; padding: 11px 16px; border-radius: 999px; font: 400 10.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+  .l-acts a.main { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .l-acts a:hover { border-color: var(--ink); }
+  .l-fine { color: var(--dim); font: 400 10.5px/1.6 var(--mono); text-transform: uppercase; letter-spacing: .08em; margin-top: 18px; }
+  @media (max-width: 760px) { .l-body { grid-template-columns: 1fr; } .l-img { border-right: 0; border-bottom: 1px solid var(--line); padding: 22px; } .l-img img { max-height: 42vh; } .l-text { padding: 20px 16px 24px; } }
   .piece:target { outline: 1px solid var(--ink); outline-offset: -1px; z-index: 1; }
   .piece.changed { animation: flash 2.4s ease-out; }
   @keyframes flash { 0% { background: #3a2f12; } 100% { background: var(--bg); } }
@@ -345,6 +373,11 @@
     </div>
   </section>
 
+  <dialog class="listing" id="listing" aria-labelledby="l-title">
+    <div class="l-bar"><span id="l-src">Read live from Supabase</span><button type="button" id="l-close">Close</button></div>
+    <div class="l-body" id="l-body"></div>
+  </dialog>
+
   <footer>
     Built in 90 minutes at Supabase Builder Day Seoul. Uses Supabase Database, Edge Functions and Realtime. The art is drawn by code in this project.
     <a href="https://github.com/PeytonTYDev/walk-in">Source on GitHub</a>.
@@ -532,6 +565,9 @@ function render() {
     const el = document.createElement("article");
     el.className = "piece";
     el.id = p.slug;
+    el.tabIndex = 0;
+    el.setAttribute("role", "button");
+    el.setAttribute("aria-label", `Open the listing for ${p.title}`);
     el.innerHTML = card(p);
     grid.appendChild(el);
   }
@@ -542,6 +578,86 @@ function setLive(on, text) {
   $("live-text").textContent = text;
 }
 
+// ---------- the listing pop-up: one piece in full, read from Supabase when opened ----------
+let sb = null;
+let openSlug = null;
+const dlg = $("listing");
+const day = (d) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+function listing(p, faqs) {
+  const digital = p.format === "digital";
+  const size = p.width_cm && p.height_cm
+    ? `${p.width_cm} x ${p.height_cm}${p.depth_cm ? ` x ${p.depth_cm}` : ""} cm`
+    : p.size_cm ? `${p.size_cm} cm` : null;
+  const facts = [
+    ["Artist", p.artist_name],
+    ["Series", `${p.series}, ${p.year}`],
+    ["Format", digital ? "Digital" : "Physical"],
+    ["Technique", p.technique],
+    ["Colours", p.colours],
+    ["Paper", p.paper],
+    [digital ? "File" : "Dimensions", digital ? p.digital_file : size],
+    ["Edition", `${p.edition_size} prints`],
+    ["Made on", p.created_on && day(p.created_on)],
+    ["Auction", p.auction_at && `Opens ${day(p.auction_at)}`],
+  ].filter(([, v]) => v);
+  const sold = p.remaining === 0;
+  return `<div class="l-img">${img(p)}</div>
+    <div class="l-text">
+      <div class="tile-top" style="padding:0"><span>${esc(p.series)}</span><span>${p.year}</span></div>
+      <h3 id="l-title">${esc(p.title)}</h3>
+      <p class="pn">${esc(p.product_name || "")}</p>
+      <div class="row"><span class="price">$${p.price_usd}</span>${badge(p)}</div>
+      <h4>About it</h4><p>${esc(p.short_description)}</p>
+      ${p.concept ? `<h4>The concept</h4><p class="concept">${esc(p.concept)}</p>` : ""}
+      <h4>The story</h4><p>${esc(p.story)}</p>
+      <h4>Details</h4>
+      <dl>${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+      ${faqs.length ? `<h4>Questions about this print</h4>${faqs.map((f) => `<p class="qa"><b>${esc(f.question)}</b>${esc(f.answer)}</p>`).join("")}` : ""}
+      <div class="l-acts">
+        ${p.purchase_url && !sold ? `<a class="main" href="${esc(p.purchase_url)}" target="_blank" rel="noopener">Where to buy ↗</a>` : ""}
+        ${p.auction_url ? `<a href="${esc(p.auction_url)}" target="_blank" rel="noopener">Auction ↗</a>` : ""}
+        <a href="#connect" data-close>Ask about it in your AI chat</a>
+      </div>
+      <p class="l-fine">Demo studio: the buy and auction links are placeholders. Listing last changed ${day(p.updated_at)}.</p>
+    </div>`;
+}
+
+async function openListing(slug) {
+  const cached = [...pieces.values()].find((p) => p.slug === slug);
+  if (!cached) return;
+  openSlug = slug;
+  $("l-src").textContent = "Reading from Supabase…";
+  $("l-body").innerHTML = listing(cached, []);
+  if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
+  try {
+    const [row, qa] = await Promise.all([
+      sb.from("pieces").select("*").eq("slug", slug).maybeSingle(),
+      sb.from("faqs").select("question,answer").eq("piece_slug", slug).order("id"),
+    ]);
+    if (row.error || qa.error || !row.data) throw row.error || qa.error || new Error("not found");
+    if (openSlug !== slug) return;
+    pieces.set(row.data.id, row.data);
+    $("l-body").innerHTML = listing(row.data, qa.data);
+    $("l-src").textContent = "Read live from Supabase just now";
+  } catch (err) {
+    console.error(err);
+    if (openSlug === slug) $("l-src").textContent = "Could not refresh from the database";
+  }
+}
+
+grid.addEventListener("click", (e) => {
+  const el = e.target.closest(".piece");
+  if (el) openListing(el.id);
+});
+grid.addEventListener("keydown", (e) => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("piece")) { e.preventDefault(); openListing(e.target.id); }
+});
+$("l-close").addEventListener("click", () => dlg.close());
+dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close(); });
+dlg.addEventListener("close", () => { openSlug = null; });
+
 async function loadGallery() {
   if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
     grid.innerHTML = `<div class="empty">The studio database is being set up.</div>`;
@@ -551,7 +667,7 @@ async function loadGallery() {
   let supabase;
   try {
     const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
-    supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    supabase = sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
     const { data, error } = await supabase.from("pieces").select("*").order("id");
     if (error) throw error;
     data.forEach((p) => pieces.set(p.id, p));
@@ -573,6 +689,7 @@ async function loadGallery() {
       if (change.eventType === "DELETE") pieces.delete(change.old.id);
       else pieces.set(change.new.id, change.new);
       render();
+      if (change.new && change.new.slug === openSlug) openListing(openSlug);
       const el = change.new && document.getElementById(change.new.slug);
       if (el) el.classList.add("changed");
       if (change.new) setLive(true, `Just updated by the studio: ${change.new.title}`);
