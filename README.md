@@ -49,14 +49,19 @@ MCP (Model Context Protocol) is the standard way an AI chat tool connects to an 
 
 The AI reads each answer from the studio's database at that moment, so prices and stock are always the latest. The connection is read-only: nobody can buy or change anything through it. It works in any tool that accepts a custom MCP connector, such as Claude, Claude Code, Cursor and VS Code.
 
-The connection has four tools:
+The connection has five tools:
 
 | Tool | What it answers |
 |---|---|
+| `start_here` | The welcome guide: who the artist is, the prints the studio features, and questions to try |
 | `find_pieces` | Browse by words, budget or availability |
 | `get_piece` | Everything about one piece: artist, concept, story, format, dimensions, price, stock, image, where to buy, auction date |
 | `check_availability` | Current price, how many are left, where to buy |
 | `about_studio` | The artist, shipping, returns, contact, common questions |
+
+**Welcome guide.** When someone opens a chat about the studio without a specific question, the AI is told to call `start_here` and greet them with the featured prints and a few questions to try. The owner chooses the featured prints by setting `featured` to true on a piece. The connection also offers three ready-made starting prompts (welcome, prints under 100 dollars, the story behind a print) for chat tools that list them.
+
+**Pictures in the chat.** `start_here`, `find_pieces` and `get_piece` come with a small picture panel (an MCP App, `supabase/functions/walk-in/view.ts`). Chat tools that support MCP Apps show it next to the answer, with each print's image, title, price and stock. Tools that do not support it still get the text and the image links.
 
 ## How the owner uses it
 
@@ -92,6 +97,6 @@ Each piece is one row, a listing with: product name, title, description, concept
 ## Known limits
 
 - One demo studio only. There is no screen for an artist to add their own pieces yet.
-- The connection returns image links. Whether a chat tool shows them as pictures depends on the tool.
+- Pictures appear in the chat only in tools that support MCP Apps. Elsewhere the customer gets image links. The picture panel has been tested in a stand-in host, not yet confirmed inside Claude.
 - Search matches plain English letters. Titles in Korean or with accents are only found when typed exactly.
 - Customers add the connector by hand today.

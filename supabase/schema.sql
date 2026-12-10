@@ -314,3 +314,8 @@ comment on column public.pieces.image_path is 'File name of the product image in
 -- The prints were redrawn in an abstract ink style. The new files sit in the
 -- "v2" folder of the "art" bucket, so nobody is shown an old cached picture.
 update public.pieces set image_path = 'v2/' || slug || '.svg' where image_path not like 'v2/%';
+-- The owner marks the pieces to recommend first. The welcome guide in the
+-- AI chat connection shows these.
+alter table public.pieces add column if not exists featured boolean not null default false;
+comment on column public.pieces.featured is 'True for pieces the studio recommends first in the welcome guide.';
+update public.pieces set featured = slug in ('low-tide-no-2', 'harbour-wall', 'first-bus');

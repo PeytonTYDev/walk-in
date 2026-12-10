@@ -14,6 +14,8 @@ const READ_KEY =
   "";
 const SITE_URL = (Deno.env.get("SITE_URL") ?? "https://walk-in-studio.vercel.app").replace(/\/$/, "");
 
+import { VIEW_HTML, VIEW_MIME, VIEW_URI } from "./view.ts";
+
 const SERVER_INFO = { name: "walk-in", title: "Halden Print Studio", version: "1.0.0" };
 const SUPPORTED_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
@@ -26,14 +28,25 @@ What people can ask:
 2. Learning: "Tell me the story behind Low Tide No. 2", "What paper is Harbour Wall printed on?"
 3. Checking: "How many of First Bus are left?", "Where can I buy it?", "How does shipping work?"
 
-You cannot buy, reserve or change anything through this connection. When someone wants to buy, give them the purchase link for the piece. If someone asks what they can ask, call about_studio.`;
+You cannot buy, reserve or change anything through this connection. When someone wants to buy, give them the purchase link for the piece. If someone asks what they can ask, call about_studio.
+
+Welcome guide: when a person starts a conversation about the studio without a specific question (for example "hi", "what is this?", "show me the studio", "what can I do here?"), or it is their first message about the studio, call start_here first. Then greet them in two or three sentences, show the featured prints it returns, and offer the example questions it gives.`;
 
 const TOOLS = [
+  {
+    name: "start_here",
+    title: "Welcome to the studio",
+    description:
+      "The welcome guide for someone new to the studio. Call this first when a person opens a conversation about the studio, says hello, or asks what this is or what they can do. Returns a short introduction, the prints the studio recommends first (with price and prints left), and example questions to offer. In chat apps that support it, the person is also shown the pictures of the featured prints.",
+    inputSchema: { type: "object", properties: {} },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+    _meta: { ui: { resourceUri: VIEW_URI } },
+  },
   {
     name: "find_pieces",
     title: "Find prints",
     description:
-      "Find prints in the studio. Use for browsing and discovery: by words (subject, colour, mood, series, technique), by budget, or only those still available. With no inputs it lists every print. Returns title, series, price, prints left, a short description and an image link for each match.",
+      "Find prints in the studio. Use for browsing and discovery: by words (subject, colour, mood, series, technique), by budget, or only those still available. With no inputs it lists every print. Returns title, series, price, prints left, a short description and an image link for each match. In chat apps that support it, the person is also shown the pictures of the matching prints in a panel next to your answer.",
     inputSchema: {
       type: "object",
       properties: {
@@ -43,18 +56,20 @@ const TOOLS = [
       },
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
+    _meta: { ui: { resourceUri: VIEW_URI } },
   },
   {
     name: "get_piece",
     title: "Learn about one print",
     description:
-      "Everything about one print: the artist, the concept and the story behind it, whether it is physical or digital, exact dimensions, the date it was made, any auction date, technique, colours, paper, size, edition size, year, price, prints left, its questions and answers, the image link and the purchase link. Use when someone wants to learn about a specific print.",
+      "Everything about one print: the artist, the concept and the story behind it, whether it is physical or digital, exact dimensions, the date it was made, any auction date, technique, colours, paper, size, edition size, year, price, prints left, its questions and answers, the image link and the purchase link. Use when someone wants to learn about or see a specific print. In chat apps that support it, the person is also shown the picture of the print in a panel next to your answer.",
     inputSchema: {
       type: "object",
       properties: { piece: { type: "string", description: "The print's title or part of it, such as 'Low Tide No. 2' or 'harbour'." } },
       required: ["piece"],
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
+    _meta: { ui: { resourceUri: VIEW_URI } },
   },
   {
     name: "check_availability",
@@ -125,7 +140,41 @@ async function matchPiece(name: string): Promise<{ piece?: any; others: any[] }>
 const notSure = (name: string, others: any[]) =>
   `No single print matches "${name}". The studio's prints are: ${others.map((p) => p.title).join(", ")}. Ask the person which one they mean.`;
 
-async function findPieces(args: any): Promise<string> {
+// What a tool hands back: words for the AI, and the prints whose pictures the person should see.
+type Out = { text: string; pieces?: any[]; detail?: boolean };
+
+// The picture panel gets each print's facts, plus the image itself so it can
+// be shown without the panel having to reach the internet.
+async function forPanel(out: Out) {
+  const list = out.pieces ?? [];
+  const images: Record<string, string> = {};
+  await Promise.all(list.map(async (p) => {
+    try {
+      const res = await fetch(imageUrl(p));
+      if (!res.ok) return;
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      if (bytes.length > 400_000) return;
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+      images[p.slug] = `data:${res.headers.get("content-type") ?? "image/svg+xml"};base64,${btoa(bin)}`;
+    } catch (_) { /* the panel falls back to the image link */ }
+  }));
+  return {
+    structuredContent: {
+      studio: SERVER_INFO.title,
+      detail: !!out.detail,
+      pieces: list.map((p) => ({
+        slug: p.slug, title: p.title, series: p.series, year: p.year, artist: p.artist_name,
+        technique: p.technique, size: dims(p), price_usd: p.price_usd, remaining: p.remaining,
+        edition_size: p.edition_size, description: p.short_description, concept: out.detail ? p.concept : undefined,
+        image: imageUrl(p), page: pageUrl(p), buy: p.remaining === 0 ? null : p.purchase_url,
+      })),
+    },
+    _meta: { images },
+  };
+}
+
+async function findPieces(args: any): Promise<Out> {
   let pieces = await allPieces();
   const total = pieces.length;
   if (args.available_only) pieces = pieces.filter((p) => p.remaining > 0);
@@ -142,22 +191,22 @@ async function findPieces(args: any): Promise<string> {
     pieces = scored.map((x) => x.p);
   }
   if (pieces.length === 0) {
-    return `No prints match that. The studio has ${total} prints in total; try find_pieces with no inputs to list them all.`;
+    return { text: `No prints match that. The studio has ${total} prints in total; try find_pieces with no inputs to list them all.` };
   }
   const lines = pieces.map(
     (p) =>
       `- ${p.title} (${p.series}, ${p.year}). ${p.price_usd} USD. ${stock(p)}. ${p.technique}, ${dims(p)}. ${p.short_description}\n  Image: ${imageUrl(p)}\n  On the studio page: ${pageUrl(p)}`,
   );
-  return `${pieces.length} of the studio's ${total} prints match. Read live from the studio database just now.\n\n${lines.join("\n")}`;
+  return { text: `${pieces.length} of the studio's ${total} prints match. Read live from the studio database just now.\n\n${lines.join("\n")}`, pieces };
 }
 
-async function getPiece(args: any): Promise<string> {
+async function getPiece(args: any): Promise<Out> {
   const name = String(args.piece ?? "");
   const { piece: p, others } = await matchPiece(name);
-  if (!p) return notSure(name, others);
+  if (!p) return { text: notSure(name, others) };
   const faqs = await db(`faqs?select=question,answer&piece_slug=eq.${encodeURIComponent(p.slug)}`);
   const faqText = faqs.length ? `\n\nQuestions about this print:\n${faqs.map((f) => `Q: ${f.question}\nA: ${f.answer}`).join("\n")}` : "";
-  return `${p.product_name ?? p.title}
+  const text = `${p.product_name ?? p.title}
 Title: ${p.title}
 Artist: ${p.artist_name ?? "the studio's artist"}
 Series: ${p.series} (${p.year})
@@ -180,6 +229,7 @@ Image: ${imageUrl(p)}
 On the studio page: ${pageUrl(p)}
 To buy: ${p.remaining === 0 ? "This edition is sold out. Email the studio to join the waiting list." : p.purchase_url}
 ${auction(p) ? auction(p) + "\n" : ""}Listing last changed: ${p.updated_at}. Read live from the studio database just now.`;
+  return { text, pieces: [p], detail: true };
 }
 
 async function checkAvailability(args: any): Promise<string> {
@@ -219,16 +269,48 @@ Studio page: ${SITE_URL}
 Note: this studio is a demo with invented data.`;
 }
 
-async function callTool(name: string, args: any): Promise<string> {
+async function startHere(): Promise<Out> {
+  const [studio] = await db("studio?select=*&id=eq.1");
+  const pieces = await allPieces();
+  let featured = pieces.filter((p) => p.featured && p.remaining > 0);
+  if (featured.length === 0) featured = pieces.filter((p) => p.remaining > 0).slice(0, 3);
+  const left = pieces.filter((p) => p.remaining > 0);
+  const lines = featured.map(
+    (p) => `- ${p.title} (${p.series}). ${p.price_usd} USD. ${stock(p)}. ${p.technique}, ${dims(p)}. ${p.short_description}\n  Image: ${imageUrl(p)}`,
+  );
+  const text = `Welcome guide for ${studio?.name ?? SERVER_INFO.title}. Read live from the studio database just now.
+
+Who this is: ${studio?.about ?? ""}
+
+Right now: ${pieces.length} prints, ${left.length} still available, from ${Math.min(...pieces.map((p) => p.price_usd))} to ${Math.max(...pieces.map((p) => p.price_usd))} USD.
+
+Featured prints, chosen by the studio:
+${lines.join("\n")}
+
+Questions to offer the person (use their own words if they have a preference):
+1. "Show me everything under 100 dollars."
+2. "Tell me the story behind ${featured[0]?.title ?? "a print"}."
+3. "Which prints are about the sea?"
+4. "How many of ${featured[featured.length - 1]?.title ?? "a print"} are left, and where can I buy it?"
+5. "How does shipping work?"
+
+How to use this: greet the person in two or three sentences, name the featured prints with price and prints left, then offer three of the questions above. They cannot buy here; give the purchase link when they want to buy.
+Note: this studio is a demo with invented data.`;
+  return { text, pieces: featured };
+}
+
+async function callTool(name: string, args: any): Promise<Out> {
   switch (name) {
+    case "start_here":
+      return await startHere();
     case "find_pieces":
       return await findPieces(args ?? {});
     case "get_piece":
       return await getPiece(args ?? {});
     case "check_availability":
-      return await checkAvailability(args ?? {});
+      return { text: await checkAvailability(args ?? {}) };
     case "about_studio":
-      return await aboutStudio();
+      return { text: await aboutStudio() };
     default:
       throw new RangeError(`Unknown tool: ${name}`);
   }
@@ -249,6 +331,22 @@ const json = (body: unknown, status = 200) =>
 
 const rpcError = (id: unknown, code: number, message: string) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });
 
+// Ready-made starting points a person can pick in their chat app.
+const PROMPTS = [
+  { name: "welcome", title: "Welcome to the studio", description: "A short tour: who the artist is, featured prints and what you can ask.", text: "Welcome me to Halden Print Studio. Show me the featured prints and tell me what I can ask." },
+  { name: "under_100", title: "Prints under 100 dollars", description: "See what is available on a small budget.", text: "Show me the Halden Print Studio prints under 100 dollars that are still available." },
+  { name: "story", title: "The story behind a print", description: "Pick a featured print and hear its story and concept.", text: "Pick one featured print from Halden Print Studio, show it to me and tell me its story and concept." },
+];
+
+const VIEW_RESOURCE = {
+  uri: VIEW_URI,
+  name: "prints_panel",
+  title: "Print pictures",
+  description: "Shows the pictures of the prints in an answer, with title, price and prints left.",
+  mimeType: VIEW_MIME,
+  _meta: { ui: { csp: { resourceDomains: [SUPABASE_URL] }, prefersBorder: false } },
+};
+
 async function handleMessage(msg: any): Promise<any | null> {
   if (!msg || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") {
     return rpcError(msg?.id, -32600, "Invalid request");
@@ -264,7 +362,7 @@ async function handleMessage(msg: any): Promise<any | null> {
         id: msg.id,
         result: {
           protocolVersion: SUPPORTED_VERSIONS.includes(asked) ? asked : SUPPORTED_VERSIONS[1],
-          capabilities: { tools: { listChanged: false } },
+          capabilities: { tools: { listChanged: false }, resources: { listChanged: false }, prompts: { listChanged: false } },
           serverInfo: SERVER_INFO,
           instructions: INSTRUCTIONS,
         },
@@ -277,8 +375,9 @@ async function handleMessage(msg: any): Promise<any | null> {
     case "tools/call": {
       const name = msg.params?.name;
       try {
-        const text = await callTool(name, msg.params?.arguments);
-        return { jsonrpc: "2.0", id: msg.id, result: { content: [{ type: "text", text }], isError: false } };
+        const out = await callTool(name, msg.params?.arguments);
+        const extra = out.pieces?.length ? await forPanel(out) : {};
+        return { jsonrpc: "2.0", id: msg.id, result: { content: [{ type: "text", text: out.text }], ...extra, isError: false } };
       } catch (err) {
         if (err instanceof RangeError) return rpcError(msg.id, -32602, err.message);
         const text = err instanceof Error ? err.message : "Something went wrong reading the studio database.";
@@ -286,9 +385,20 @@ async function handleMessage(msg: any): Promise<any | null> {
       }
     }
     case "resources/list":
-      return { jsonrpc: "2.0", id: msg.id, result: { resources: [] } };
+      return { jsonrpc: "2.0", id: msg.id, result: { resources: [VIEW_RESOURCE] } };
+    case "resources/templates/list":
+      return { jsonrpc: "2.0", id: msg.id, result: { resourceTemplates: [] } };
+    case "resources/read": {
+      if (msg.params?.uri !== VIEW_URI) return rpcError(msg.id, -32002, `Resource not found: ${msg.params?.uri}`);
+      return { jsonrpc: "2.0", id: msg.id, result: { contents: [{ uri: VIEW_URI, mimeType: VIEW_MIME, text: VIEW_HTML, _meta: VIEW_RESOURCE._meta }] } };
+    }
     case "prompts/list":
-      return { jsonrpc: "2.0", id: msg.id, result: { prompts: [] } };
+      return { jsonrpc: "2.0", id: msg.id, result: { prompts: PROMPTS.map(({ text: _t, ...p }) => p) } };
+    case "prompts/get": {
+      const p = PROMPTS.find((x) => x.name === msg.params?.name);
+      if (!p) return rpcError(msg.id, -32602, `Unknown prompt: ${msg.params?.name}`);
+      return { jsonrpc: "2.0", id: msg.id, result: { description: p.description, messages: [{ role: "user", content: { type: "text", text: p.text } }] } };
+    }
     default:
       return rpcError(msg.id, -32601, `Method not found: ${msg.method}`);
   }
