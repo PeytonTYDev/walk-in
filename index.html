@@ -103,6 +103,24 @@
   .why > div::before { content: "0" counter(w); font: 11px var(--mono); color: var(--dim); display: block; margin-bottom: 38px; }
   .why h3 { font: 300 30px/1 var(--sans); text-transform: uppercase; letter-spacing: -0.04em; margin: 0 0 12px; }
   .why p { margin: 0; font-size: 14.5px; color: #b9b9b5; max-width: 30em; }
+  section.about { border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 2fr; }
+  .about-head { padding: 26px 32px 40px 0; border-right: 1px solid var(--line); }
+  .about-head p { color: var(--soft); font-size: 13.5px; margin: 18px 0 0; max-width: 24em; }
+  .about-head .eyebrow { margin-bottom: 40px; }
+  .about-body { display: grid; grid-template-columns: 1fr 1fr; }
+  .about-body > div { padding: 26px 0 30px 32px; border-bottom: 1px solid var(--line); }
+  .about-body > div:nth-child(odd) { padding-right: 32px; border-right: 1px solid var(--line); }
+  .about-body > div:nth-last-child(-n+2) { border-bottom: 0; }
+  .about-body h3 { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--soft); margin: 0 0 16px; }
+  .about-body p { margin: 0 0 12px; font-size: 14.5px; color: #cfcfcb; }
+  .about-body ul { list-style: none; margin: 0; padding: 0; font-size: 14px; color: #b9b9b5; }
+  .about-body li { border-top: 1px solid var(--line); padding: 9px 0; }
+  .about-body li b { display: block; font: 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink); font-weight: 400; margin-bottom: 2px; }
+  @media (max-width: 860px) {
+    section.about, .about-body { grid-template-columns: 1fr; }
+    .about-head { border-right: 0; border-bottom: 1px solid var(--line); padding-right: 0; }
+    .about-body > div, .about-body > div:nth-child(odd) { padding: 22px 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  }
   footer { border-top: 1px solid var(--line); padding: 18px 0 44px; color: var(--dim); line-height: 1.8; }
   footer a { color: var(--ink); }
 
@@ -197,7 +215,7 @@
 <div class="wrap">
   <header class="top">
     <div class="brand">Halden Print Studio <small>limited-edition prints by Ines Halden</small></div>
-    <nav><a href="#connect">Connect to your AI chat</a><a href="#chat">In your chat</a><a href="#prints">Prints</a><a href="#how">How it works</a></nav>
+    <nav><a href="#connect">Connect to your AI chat</a><a href="#chat">In your chat</a><a href="#prints">Prints</a><a href="#how">How it works</a><a href="#about">About</a></nav>
   </header>
 
   <section class="art-head">
@@ -290,6 +308,40 @@
     <div>
       <h3>The bigger idea</h3>
       <p>Big companies have connectors in AI chat. A one-person studio can have one too: a database, one small function, and an address to share.</p>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="about-head">
+      <div class="eyebrow">About this project</div>
+      <h2 class="big">Walk In</h2>
+      <p>Built by Peyton at Supabase Builder Day Seoul, 10 December 2026. <a href="https://github.com/PeytonTYDev/walk-in">Read the source on GitHub</a>.</p>
+    </div>
+    <div class="about-body">
+      <div>
+        <h3>The idea</h3>
+        <p>Give a creative artist the same technology a tech company has. Big companies have connectors inside AI chat tools. Walk In gives one to a one-person studio, so the artist does not need to build a web app or a mobile app, and customers do not need to find a website and search it for details that may be unclear or out of date.</p>
+        <p>The artist shares one address. A customer adds it to their AI chat once and it stays connected. From then on they can walk in to the studio from their own chat whenever they like.</p>
+      </div>
+      <div>
+        <h3>How the customer uses it</h3>
+        <p>They add the studio's address as a custom connector in their AI chat, for example Claude. Then they ask in their own words: what is this piece about, what is the story, who made it, how big is it, what does it cost, how many are left, where can I buy it, can I see it. The AI reads the answer from the studio's database at that moment, so it is always the latest. The connection is read-only.</p>
+      </div>
+      <div>
+        <h3>How the owner uses it</h3>
+        <p>Every piece lives in one Supabase database. When the owner changes a price, a stock count or a story there, this page and every customer's AI chat have it straight away.</p>
+        <p>The owner can also work from their own AI chat. Supabase offers its own signed-in MCP server, so the owner can ask their AI to update a listing instead of opening a dashboard. That private side is not built into this demo yet; here the owner edits the database directly.</p>
+      </div>
+      <div>
+        <h3>Supabase features used</h3>
+        <ul>
+          <li><b>Database</b> Postgres tables for the studio, the pieces and the questions people ask.</li>
+          <li><b>Row Level Security</b> The public can only read. No rule allows a change.</li>
+          <li><b>Edge Functions</b> One small function is the MCP connection customers add to their AI chat.</li>
+          <li><b>Realtime</b> This page updates by itself when the owner changes a piece.</li>
+          <li><b>Migrations</b> The database structure is kept in the project and applied with the Supabase CLI.</li>
+        </ul>
+      </div>
     </div>
   </section>
 

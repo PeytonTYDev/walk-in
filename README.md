@@ -2,13 +2,95 @@
 
 Visit an artist's studio from your own AI chat.
 
-Big companies have connectors in AI chat. This gives a one-person print studio one too: connect the studio to Claude (or any tool that accepts a custom MCP connector), then ask about the prints, their stories, prices and how many are left. Every answer is read live from the studio's Supabase database.
+- **Live page:** https://walk-in-studio.vercel.app
+- **Connection address (MCP):** `https://yxqvmdntfduaikhtravt.supabase.co/functions/v1/walk-in`
 
-Built at Supabase Builder Day Seoul, 10 Dec 2026. The studio, artist and prints are invented demo data; the art is drawn by code in `scripts/make-art.mjs`.
+Built at Supabase Builder Day Seoul, 10 December 2026. The studio (Halden Print Studio), the artist and the prints are invented demo data. The connection and the database are real.
 
-## How it works
+## The idea
 
-- **Database**: `supabase/schema.sql` creates the studio, pieces and FAQ tables, read-only to the public. Each piece is a listing: product name, title, description, concept, story, artist, format (physical or digital), dimensions, price, stock, where to buy, the date it was made and an optional auction date.
-- **Edge Function**: `supabase/functions/walk-in` is a public, read-only MCP server with four tools: find prints, learn about one, check price and stock, and about the studio.
-- **Realtime**: the gallery page updates when the owner changes a piece.
-- **Page**: `index.html` shows the gallery, the address to connect, and example questions that call the real connection.
+Give a creative artist the same technology a tech company has.
+
+Big companies have connectors inside AI chat tools. A one-person studio usually has a website, and customers have to find it, remember it and search it for details that may be unclear or out of date. Building a web app or a mobile app is out of reach for most artists.
+
+Walk In gives the studio one address instead. The artist shares it on their website and social profiles. A customer adds it to their AI chat once, and it stays connected. From then on they can "walk in" to the studio from their own chat whenever they like and ask about any piece.
+
+MCP (Model Context Protocol) is the standard way an AI chat tool connects to an outside service. Walk In is a small MCP server in front of a Supabase database.
+
+## One database, two doors
+
+```
+ Artist's AI chat                                   Customer's AI chat
+        │                                                   │
+        │ private, signed in                 public, no sign-in
+        │ can read and change                     read-only │
+        ▼                                                   ▼
+┌─────────────────┐       ┌──────────────────┐      ┌─────────────────┐
+│ Internal MCP    │──────►│    Supabase      │◄─────│ External MCP    │
+│ (not in the     │       │    database      │      │ (Edge Function, │
+│  demo yet)      │       │ pieces, stories, │      │  live)          │
+└─────────────────┘       │ prices, stock    │      └─────────────────┘
+                          └────────┬─────────┘
+                                   │ Realtime
+                                   ▼
+                            The studio page
+```
+
+## How the customer uses it
+
+1. In Claude, open **Customize**, then **Connectors**, then **Add custom connector**.
+2. Paste the connection address above. There is no sign-in.
+3. Ask in your own words, any time:
+   - "What prints do you have under 100 dollars?"
+   - "Tell me the story behind Low Tide No. 2 and show me the image."
+   - "How big is Harbour Wall, and what paper is it on?"
+   - "How many of First Bus are left, and where can I buy it?"
+   - "Who is the artist?"
+
+The AI reads each answer from the studio's database at that moment, so prices and stock are always the latest. The connection is read-only: nobody can buy or change anything through it. It works in any tool that accepts a custom MCP connector, such as Claude, Claude Code, Cursor and VS Code.
+
+The connection has four tools:
+
+| Tool | What it answers |
+|---|---|
+| `find_pieces` | Browse by words, budget or availability |
+| `get_piece` | Everything about one piece: artist, concept, story, format, dimensions, price, stock, image, where to buy, auction date |
+| `check_availability` | Current price, how many are left, where to buy |
+| `about_studio` | The artist, shipping, returns, contact, common questions |
+
+## How the owner uses it
+
+Every piece lives in one Supabase database. When the owner changes a price, a stock count or a story there, the studio page and every customer's AI chat have it straight away. There is nothing else to update.
+
+The owner can also work from their own AI chat. Supabase offers its own signed-in MCP server, so the owner can ask their AI to update a listing ("Low Tide No. 2 just sold, take one off the stock") instead of opening a dashboard. **That private side is not built into this demo yet.** In the demo the owner edits the database directly, in the Supabase table editor.
+
+Each piece is one row, a listing with: product name, title, description, concept, story, artist name, format (physical or digital), dimensions, price, stock, where to buy, the date it was made and an optional auction date.
+
+## Supabase features used
+
+| Feature | What it does here |
+|---|---|
+| **Database** (Postgres) | Tables for the studio, the pieces and the questions people ask |
+| **Row Level Security** | The public can only read. No rule allows a change |
+| **Edge Functions** | One small function, `walk-in`, is the MCP connection customers add to their AI chat |
+| **Realtime** | The studio page updates by itself when the owner changes a piece |
+| **Migrations and CLI** | The database structure is kept in `supabase/migrations` and applied with the Supabase CLI |
+
+## What is in this project
+
+| Path | What it is |
+|---|---|
+| `index.html`, `config.js` | The studio page: connect box, a chat walkthrough that calls the real connection, and the gallery read live from the database |
+| `supabase/functions/walk-in/index.ts` | The public, read-only MCP server. Hand-written, no dependencies |
+| `supabase/schema.sql`, `supabase/migrations/` | Tables, read-only access rules and demo data |
+| `scripts/make-art.mjs`, `art/` | The demo prints, drawn by code |
+| `docs/product-brief.md` | The product brief and requirements |
+
+`config.js` holds only the publishable key, which is meant to be public and can only read. There are no secret keys in this project.
+
+## Known limits
+
+- One demo studio only. There is no screen for an artist to add their own pieces yet.
+- The connection returns image links. Whether a chat tool shows them as pictures depends on the tool.
+- Search matches plain English letters. Titles in Korean or with accents are only found when typed exactly.
+- Customers add the connector by hand today.
