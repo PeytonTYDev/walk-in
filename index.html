@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask the Studio: visit an artist's studio from your own AI chat</title>
+<meta name="description" content="A small print studio you can connect to Claude or any AI chat tool. Ask about the prints, their stories, prices and how many are left, answered live from the artist's Supabase database.">
+<meta property="og:title" content="Ask the Studio">
+<meta property="og:description" content="Big companies have connectors in AI chat. Here is a small artist's studio with one. Connect it and ask about the prints, live from Supabase.">
+<meta property="og:image" content="/art/low-tide-no-1.svg">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --paper: #f6f1e7; --ink: #23211e; --soft: #6b655c; --line: #ddd4c2;
+    --card: #fffdf8; --accent: #c8452c; --teal: #1f7a7a; --chat: #efe8d8;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  h1, h2, h3, .serif { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-weight: 600; letter-spacing: -0.01em; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  .demo-strip { background: var(--ink); color: #f6f1e7; font-size: 13px; text-align: center; padding: 7px 12px; }
+  .demo-strip b { color: #ffd36b; font-weight: 600; }
+
+  header.top { display: flex; justify-content: space-between; align-items: baseline; padding: 18px 0 6px; }
+  .brand { font-size: 20px; }
+  .brand small { color: var(--soft); font-family: inherit; font-weight: 400; font-size: 14px; margin-left: 8px; }
+  nav a { font-size: 14px; color: var(--soft); margin-left: 16px; text-decoration: none; }
+  nav a:hover { color: var(--ink); }
+
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 32px; padding: 18px 0 36px; align-items: start; }
+  .hero h1 { font-size: clamp(32px, 4.6vw, 52px); line-height: 1.05; margin: 8px 0 14px; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .lede { font-size: 18px; color: #3b3833; max-width: 33em; margin: 0 0 20px; }
+
+  .connect { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .connect h2 { font-size: 17px; margin: 0 0 10px; font-family: inherit; font-weight: 650; letter-spacing: 0; }
+  .addr { display: flex; gap: 8px; }
+  .addr code { flex: 1; min-width: 0; background: #f1ead9; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: 13px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-x: auto; white-space: nowrap; }
+  button { font: inherit; cursor: pointer; }
+  .copy { background: var(--ink); color: #fff; border: 0; border-radius: 8px; padding: 0 16px; font-weight: 600; font-size: 14px; white-space: nowrap; }
+  .copy:hover { background: #000; }
+  ol.steps { margin: 12px 0 0; padding-left: 20px; font-size: 14px; color: #3b3833; }
+  ol.steps li { margin: 3px 0; }
+  .fine { font-size: 13px; color: var(--soft); margin: 10px 0 0; }
+
+  .chat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .chat-head { padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--soft); display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #b9b09d; flex: none; }
+  .dot.on { background: #2e9e5b; box-shadow: 0 0 0 3px rgba(46,158,91,.18); }
+  .asks { padding: 12px 14px 4px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .asks-label { width: 100%; font-size: 13px; color: var(--soft); margin-bottom: 2px; }
+  .ask { background: var(--chat); border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; font-size: 14px; color: var(--ink); text-align: left; }
+  .ask:hover, .ask.active { border-color: var(--ink); background: #fff; }
+  .ask i { font-style: normal; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--teal); margin-right: 6px; font-weight: 700; }
+  .thread { padding: 12px 14px 14px; min-height: 250px; max-height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .me { align-self: flex-end; background: var(--ink); color: #fff; padding: 8px 13px; border-radius: 16px 16px 4px 16px; max-width: 85%; font-size: 15px; }
+  .call { align-self: flex-start; font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--teal); background: #e6f1ef; border-radius: 6px; padding: 4px 8px; }
+  .answer { align-self: flex-start; background: var(--chat); padding: 10px 13px; border-radius: 4px 16px 16px 16px; max-width: 100%; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .answer a { color: var(--teal); }
+  .hint { color: var(--soft); font-size: 14px; margin: auto; text-align: center; max-width: 26em; }
+  .chat-foot { border-top: 1px solid var(--line); padding: 8px 14px; font-size: 12px; color: var(--soft); }
+
+  section.gallery { padding: 10px 0 40px; }
+  .gallery-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--line); padding-top: 26px; margin-bottom: 18px; }
+  .gallery-head h2 { font-size: 28px; margin: 0; }
+  .live { font-size: 13px; color: var(--soft); display: flex; align-items: center; gap: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 22px; }
+  .piece { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; scroll-margin-top: 20px; transition: box-shadow .3s; }
+  .piece:target { box-shadow: 0 0 0 3px var(--accent); }
+  .piece.changed { animation: flash 2.2s ease-out; }
+  @keyframes flash { 0% { box-shadow: 0 0 0 4px #ffd36b; } 100% { box-shadow: 0 0 0 0 transparent; } }
+  .frame { background: #e9e1d0; padding: 18px; display: flex; align-items: center; justify-content: center; height: 270px; }
+  .frame img { max-width: 100%; max-height: 100%; box-shadow: 0 6px 18px rgba(0,0,0,.18); background: #fff; }
+  .info { padding: 14px 15px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .info h3 { font-size: 19px; margin: 0; }
+  .meta { font-size: 13px; color: var(--soft); }
+  .desc { font-size: 14px; color: #3b3833; margin: 2px 0 6px; flex: 1; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .price { font-weight: 700; font-size: 17px; }
+  .badge { font-size: 12px; font-weight: 650; padding: 4px 9px; border-radius: 999px; background: #e6f1ef; color: #17615f; white-space: nowrap; }
+  .badge.low { background: #fde6cf; color: #9a4a06; }
+  .badge.out { background: #e7e2d8; color: #6b655c; }
+  .empty { grid-column: 1 / -1; color: var(--soft); padding: 30px 0; text-align: center; }
+
+  section.why { border-top: 1px solid var(--line); padding: 30px 0 10px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .why h3 { font-size: 18px; margin: 0 0 6px; }
+  .why p { margin: 0; font-size: 15px; color: #3b3833; }
+  footer { padding: 26px 0 40px; font-size: 13px; color: var(--soft); }
+  footer a { color: var(--ink); }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; }
+    section.why { grid-template-columns: 1fr; }
+    nav { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="demo-strip"><b>Demo.</b> Halden Print Studio and its artist are invented. The connection and the database are real: try them.</div>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand serif">Halden Print Studio <small>limited-edition prints by Ines Halden</small></div>
+    <nav><a href="#connect">Connect</a><a href="#prints">Prints</a><a href="#why">Why</a></nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>Visit this studio from <em>your own AI chat</em>.</h1>
+      <p class="lede">Add the studio to Claude once. Then ask about the prints, the stories behind them, prices and how many are left. Every answer is read live from the artist's own database, with no app to install and no account to make.</p>
+
+      <div class="connect" id="connect">
+        <h2>Connect the studio to your AI</h2>
+        <div class="addr">
+          <code id="mcp-url">Setting up the connection…</code>
+          <button class="copy" id="copy">Copy</button>
+        </div>
+        <ol class="steps">
+          <li>In Claude, open <b>Customize</b>, then <b>Connectors</b>, then <b>Add custom connector</b>.</li>
+          <li>Paste the address above. There is no sign-in.</li>
+          <li>Ask: <i>“What can I ask Halden Print Studio?”</i></li>
+        </ol>
+        <p class="fine">It is a standard MCP connection, so it also works in Claude Code, Cursor, VS Code and other tools that accept a custom connector. It can only read; nobody can buy or change anything through it.</p>
+      </div>
+    </div>
+
+    <div class="chat" aria-label="Try the connection">
+      <div class="chat-head"><span class="dot" id="mcp-dot"></span><span id="mcp-status">Checking the studio connection…</span></div>
+      <div class="asks">
+        <div class="asks-label">Here is what you can ask. Click one to send it to the real connection:</div>
+        <button class="ask" data-tool="find_pieces" data-args='{"max_price_usd":100,"available_only":true}'><i>Find</i>What prints are under $100?</button>
+        <button class="ask" data-tool="get_piece" data-args='{"piece":"Low Tide No. 2"}'><i>Learn</i>Tell me the story behind Low Tide No. 2</button>
+        <button class="ask" data-tool="check_availability" data-args='{"piece":"First Bus"}'><i>Check</i>How many of First Bus are left?</button>
+        <button class="ask" data-tool="about_studio" data-args='{}'><i>Help</i>What can I ask you?</button>
+      </div>
+      <div class="thread" id="thread">
+        <p class="hint">Pick a question above. The page sends it to the same connection your AI would use and shows what comes back, straight from the database.</p>
+      </div>
+      <div class="chat-foot">This is exactly what the studio hands to your AI. Your AI then answers in its own words.</div>
+    </div>
+  </section>
+
+  <section class="gallery" id="prints">
+    <div class="gallery-head">
+      <h2>The prints</h2>
+      <div class="live"><span class="dot" id="live-dot"></span><span id="live-text">Loading from the studio database…</span></div>
+    </div>
+    <div class="grid" id="grid"><div class="empty">Loading the prints…</div></div>
+  </section>
+
+  <section class="why" id="why">
+    <div>
+      <h3>For the customer</h3>
+      <p>No new app and no new account. The studio shows up inside the AI chat you already use, and you ask in your own words.</p>
+    </div>
+    <div>
+      <h3>For the artist</h3>
+      <p>One Supabase database holds the prints. Change a price or a stock count once, and this page and every customer's AI have it straight away.</p>
+    </div>
+    <div>
+      <h3>The bigger idea</h3>
+      <p>Big companies have connectors in AI chat. A one-person studio can have one too: a database, one small function, and an address to share.</p>
+    </div>
+  </section>
+
+  <footer>
+    Built in 90 minutes at Supabase Builder Day Seoul. Uses Supabase Database, Edge Functions and Realtime. The art is drawn by code in this project.
+    <a href="https://github.com/PeytonTYDev/ask-the-studio">Source on GitHub</a>.
+  </footer>
+</div>
+
+<script type="module">
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, MCP_URL } from "./config.js";
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const linkify = (s) => esc(s).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+
+// ---------- the connect box ----------
+$("mcp-url").textContent = MCP_URL || "The connection address will appear here shortly.";
+$("copy").addEventListener("click", async () => {
+  if (!MCP_URL) return;
+  try { await navigator.clipboard.writeText(MCP_URL); } catch { /* clipboard may be blocked */ }
+  $("copy").textContent = "Copied";
+  setTimeout(() => ($("copy").textContent = "Copy"), 1500);
+});
+
+// ---------- talk to the real MCP connection from the page ----------
+let rpcId = 0;
+async function mcp(method, params) {
+  const res = await fetch(MCP_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: ++rpcId, method, params }),
+  });
+  if (!res.ok) throw new Error(`The connection answered ${res.status}`);
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message);
+  return data.result;
+}
+
+async function checkConnection() {
+  if (!MCP_URL) { $("mcp-status").textContent = "The connection is being set up."; return; }
+  try {
+    const { tools } = await mcp("tools/list", {});
+    $("mcp-dot").classList.add("on");
+    $("mcp-status").textContent = `Studio connection is live: ${tools.length} things it can do`;
+  } catch {
+    $("mcp-status").textContent = "The studio connection is not answering right now.";
+  }
+}
+
+const thread = $("thread");
+function add(cls, html) {
+  const el = document.createElement("div");
+  el.className = cls;
+  el.innerHTML = html;
+  thread.appendChild(el);
+  thread.scrollTop = thread.scrollHeight;
+  return el;
+}
+
+document.querySelectorAll(".ask").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    document.querySelectorAll(".ask").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    thread.innerHTML = "";
+    const args = JSON.parse(btn.dataset.args);
+    add("me", esc(btn.lastChild.textContent));
+    const shown = Object.keys(args).length ? " " + JSON.stringify(args) : "";
+    add("call", `→ asks the studio: ${esc(btn.dataset.tool)}${esc(shown)}`);
+    const ans = add("answer", "Reading the studio database…");
+    try {
+      const started = performance.now();
+      const result = await mcp("tools/call", { name: btn.dataset.tool, arguments: args });
+      const text = (result.content || []).map((c) => c.text).join("\n");
+      ans.innerHTML = linkify(text);
+      add("call", `← live answer in ${Math.round(performance.now() - started)} ms`);
+      thread.scrollTop = 0;
+    } catch (err) {
+      ans.textContent = MCP_URL ? `Could not reach the studio connection. ${err.message}` : "The connection is being set up. Try again shortly.";
+    }
+  });
+});
+
+// ---------- the gallery, read live from Supabase ----------
+const grid = $("grid");
+const pieces = new Map();
+
+function badge(p) {
+  if (p.remaining === 0) return `<span class="badge out">Sold out</span>`;
+  const cls = p.remaining <= 5 ? "badge low" : "badge";
+  return `<span class="${cls}">${p.remaining} left of ${p.edition_size}</span>`;
+}
+
+function card(p) {
+  return `<div class="frame"><img src="/art/${esc(p.image_path)}" alt="${esc(p.title)}: ${esc(p.short_description)}" loading="lazy"></div>
+    <div class="info">
+      <h3>${esc(p.title)}</h3>
+      <div class="meta">${esc(p.series)} · ${p.year} · ${esc(p.technique)} · ${esc(p.size_cm)} cm</div>
+      <p class="desc">${esc(p.short_description)}</p>
+      <div class="row"><span class="price">$${p.price_usd}</span>${badge(p)}</div>
+    </div>`;
+}
+
+function render() {
+  const list = [...pieces.values()].sort((a, b) => a.id - b.id);
+  if (!list.length) { grid.innerHTML = `<div class="empty">No prints yet.</div>`; return; }
+  grid.innerHTML = "";
+  for (const p of list) {
+    const el = document.createElement("article");
+    el.className = "piece";
+    el.id = p.slug;
+    el.innerHTML = card(p);
+    grid.appendChild(el);
+  }
+}
+
+function setLive(on, text) {
+  $("live-dot").classList.toggle("on", on);
+  $("live-text").textContent = text;
+}
+
+async function loadGallery() {
+  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+    grid.innerHTML = `<div class="empty">The studio database is being set up.</div>`;
+    setLive(false, "Not connected yet");
+    return;
+  }
+  let supabase;
+  try {
+    const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
+    supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    const { data, error } = await supabase.from("pieces").select("*").order("id");
+    if (error) throw error;
+    data.forEach((p) => pieces.set(p.id, p));
+    render();
+    setLive(true, `${data.length} prints, read live from Supabase`);
+  } catch (err) {
+    console.error(err);
+    grid.innerHTML = `<div class="empty">Could not load the prints from the database.</div>`;
+    setLive(false, "Database not reachable");
+    return;
+  }
+
+  // When the owner changes a piece, the page updates without a refresh.
+  supabase
+    .channel("pieces-live")
+    .on("postgres_changes", { event: "*", schema: "public", table: "pieces" }, (change) => {
+      if (change.eventType === "DELETE") pieces.delete(change.old.id);
+      else pieces.set(change.new.id, change.new);
+      render();
+      const el = change.new && document.getElementById(change.new.slug);
+      if (el) el.classList.add("changed");
+      if (change.new) setLive(true, `Just updated by the studio: ${change.new.title}`);
+    })
+    .subscribe();
+}
+
+checkConnection();
+loadGallery();
+</script>
+</body>
+</html>
