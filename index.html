@@ -317,7 +317,7 @@
       <div class="door">
         <div class="tile-top"><span>Door 2 · the customer</span><span class="tag">Public</span></div>
         <h3>External connection</h3>
-        <p>An address the artist shares on their website and social profiles. Customers add it once to their AI chat and ask about any piece: the story, the concept, the size, the price, how many are left and where to buy.</p>
+        <p>An address the artist shares on their website and social profiles. Customers add it once to their AI chat. It welcomes them with featured pieces, then they ask about any piece: the story, the concept, the size, the price, how many are left and where to buy.</p>
         <ul><li>No sign-in</li><li>Read-only: nobody can change or buy</li><li>Always the latest, because it reads the same database</li></ul>
         <div class="state on"><span class="dot on"></span>Live in this demo</div>
       </div>
@@ -353,11 +353,13 @@
       </div>
       <div>
         <h3>How the customer uses it</h3>
-        <p>They add the studio's address as a custom connector in their AI chat, for example Claude. Then they ask in their own words: what is this piece about, what is the story, who made it, how big is it, what does it cost, how many are left, where can I buy it, can I see it. The AI reads the answer from the studio's database at that moment, so it is always the latest. The connection is read-only.</p>
+        <p>They add the studio's address as a custom connector in their AI chat, for example Claude. When they say hello, the AI welcomes them with the prints the studio features and a few questions to try. Then they ask in their own words: what is this piece about, what is the story, who made it, how big is it, what does it cost, how many are left, where can I buy it, can I see it.</p>
+        <p>The AI reads the answer from the studio's database at that moment, so it is always the latest. The connection also carries a small picture panel, so chat tools that support it show the prints next to the answer; others get image links. The connection is read-only.</p>
+        <p>On this page, clicking a print opens its full listing, read from the same database.</p>
       </div>
       <div>
         <h3>How the owner uses it</h3>
-        <p>Every piece lives in one Supabase database. When the owner changes a price, a stock count or a story there, this page and every customer's AI chat have it straight away.</p>
+        <p>Every piece lives in one Supabase database, and its image in Supabase Storage. When the owner changes a price, a stock count or a story there, this page and every customer's AI chat have it straight away. The owner also chooses which pieces are featured in the welcome guide.</p>
         <p>The owner can also work from their own AI chat. Supabase offers its own signed-in MCP server, so the owner can ask their AI to update a listing instead of opening a dashboard. That private side is not built into this demo yet; here the owner edits the database directly.</p>
       </div>
       <div>
@@ -365,9 +367,9 @@
         <ul>
           <li><b>Database</b> Postgres tables for the studio, the pieces and the questions people ask.</li>
           <li><b>Row Level Security</b> The public can only read. No rule allows a change.</li>
-          <li><b>Edge Functions</b> One small function is the MCP connection customers add to their AI chat.</li>
-          <li><b>Storage</b> The product images are files in a public bucket. The page and the connection both show them from there.</li>
-          <li><b>Realtime</b> This page updates by itself when the owner changes a piece.</li>
+          <li><b>Edge Functions</b> One small function is the MCP connection customers add to their AI chat. It also serves the welcome guide and the picture panel.</li>
+          <li><b>Storage</b> The product images are files in a public bucket. The page, the listing pop-up and the chat picture panel all show them from there.</li>
+          <li><b>Realtime</b> This page and an open listing update by themselves when the owner changes a piece.</li>
           <li><b>Migrations</b> The database structure is kept in the project and applied with the Supabase CLI.</li>
         </ul>
       </div>

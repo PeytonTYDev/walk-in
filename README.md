@@ -40,7 +40,8 @@ MCP (Model Context Protocol) is the standard way an AI chat tool connects to an 
 
 1. In Claude, open **Customize**, then **Connectors**, then **Add custom connector**.
 2. Paste the connection address above. There is no sign-in.
-3. Ask in your own words, any time:
+3. Start a new chat and say hello, for example "Hi, show me Halden Print Studio". The AI answers with a short welcome, the prints the studio features and a few questions to try.
+4. Ask in your own words, any time:
    - "What prints do you have under 100 dollars?"
    - "Tell me the story behind Low Tide No. 2 and show me the image."
    - "How big is Harbour Wall, and what paper is it on?"
@@ -63,13 +64,22 @@ The connection has five tools:
 
 **Pictures in the chat.** `start_here`, `find_pieces` and `get_piece` come with a small picture panel (an MCP App, `supabase/functions/walk-in/view.ts`). Chat tools that support MCP Apps show it next to the answer, with each print's image, title, price and stock. Tools that do not support it still get the text and the image links.
 
+## The studio page
+
+The page at the top of this README is what the artist would link to. It has:
+
+- the connection address with a copy button and the three steps to add it;
+- a chat walkthrough that calls the real connection and shows the answers a customer would get, with pictures;
+- the gallery, read live from the database. Clicking a print opens its full listing: description, concept, story, details, questions and answers, and where to buy. The listing is read from Supabase each time it opens;
+- a short explanation of the two doors and of the project.
+
 ## How the owner uses it
 
 Every piece lives in one Supabase database. When the owner changes a price, a stock count or a story there, the studio page and every customer's AI chat have it straight away. There is nothing else to update.
 
 The owner can also work from their own AI chat. Supabase offers its own signed-in MCP server, so the owner can ask their AI to update a listing ("Low Tide No. 2 just sold, take one off the stock") instead of opening a dashboard. **That private side is not built into this demo yet.** In the demo the owner edits the database directly, in the Supabase table editor.
 
-Each piece is one row, a listing with: product name, title, description, concept, story, artist name, format (physical or digital), dimensions, price, stock, where to buy, the date it was made and an optional auction date.
+Each piece is one row, a listing with: product name, title, description, concept, story, artist name, format (physical or digital), dimensions, price, stock, where to buy, the date it was made, an optional auction date, the file name of its image, and whether the studio features it in the welcome guide. Questions and answers about a piece sit in a second table, and the studio's own details (about, shipping, returns, contact) in a third.
 
 ## Supabase features used
 
@@ -77,19 +87,20 @@ Each piece is one row, a listing with: product name, title, description, concept
 |---|---|
 | **Database** (Postgres) | Tables for the studio, the pieces and the questions people ask |
 | **Row Level Security** | The public can only read. No rule allows a change |
-| **Edge Functions** | One small function, `walk-in`, is the MCP connection customers add to their AI chat |
-| **Storage** | The product images are files in a public bucket, `art`. Each piece's `image_path` is its file name there |
-| **Realtime** | The studio page updates by itself when the owner changes a piece |
+| **Edge Functions** | One small function, `walk-in`, is the MCP connection customers add to their AI chat. It also serves the welcome guide and the picture panel |
+| **Storage** | The product images are files in a public bucket, `art`. Each piece's `image_path` is its file name there. The page, the listing pop-up and the chat picture panel all show the images from this bucket |
+| **Realtime** | The studio page and an open listing update by themselves when the owner changes a piece |
 | **Migrations and CLI** | The database structure is kept in `supabase/migrations` and applied with the Supabase CLI |
 
 ## What is in this project
 
 | Path | What it is |
 |---|---|
-| `index.html`, `config.js` | The studio page: connect box, a chat walkthrough that calls the real connection, and the gallery read live from the database |
+| `index.html`, `config.js` | The studio page: connect box, a chat walkthrough that calls the real connection, the gallery read live from the database, and the listing pop-up |
 | `supabase/functions/walk-in/index.ts` | The public, read-only MCP server. Hand-written, no dependencies |
-| `supabase/schema.sql`, `supabase/migrations/` | Tables, read-only access rules and demo data |
-| `scripts/make-art.mjs`, `art/` | The demo prints, drawn by code. The copies people see are served from the public Supabase Storage bucket `art` |
+| `supabase/functions/walk-in/view.ts` | The picture panel shown inside the chat (an MCP App) |
+| `supabase/schema.sql`, `supabase/migrations/` | Tables, read-only access rules, the image bucket and demo data |
+| `scripts/make-art.mjs`, `art/` | The demo prints, drawn by code in an abstract ink style. The copies people see are served from the `v2` folder of the public Supabase Storage bucket `art` |
 | `docs/product-brief.md` | The product brief and requirements |
 
 `config.js` holds only the publishable key, which is meant to be public and can only read. There are no secret keys in this project.
@@ -100,3 +111,5 @@ Each piece is one row, a listing with: product name, title, description, concept
 - Pictures appear in the chat only in tools that support MCP Apps. Elsewhere the customer gets image links. The picture panel has been tested in a stand-in host, not yet confirmed inside Claude.
 - Search matches plain English letters. Titles in Korean or with accents are only found when typed exactly.
 - Customers add the connector by hand today.
+- A connection cannot speak first. The welcome guide appears on the customer's first message.
+- The buy and auction links are placeholders.
