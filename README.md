@@ -8,7 +8,7 @@ Built at Supabase Builder Day Seoul, 10 Dec 2026. The studio, artist and prints 
 
 ## How it works
 
-- **Database**: `supabase/schema.sql` creates the studio, pieces and FAQ tables, read-only to the public.
+- **Database**: `supabase/schema.sql` creates the studio, pieces and FAQ tables, read-only to the public. Each piece is a listing: product name, title, description, concept, story, artist, format (physical or digital), dimensions, price, stock, where to buy, the date it was made and an optional auction date.
 - **Edge Function**: `supabase/functions/walk-in` is a public, read-only MCP server with four tools: find prints, learn about one, check price and stock, and about the studio.
 - **Realtime**: the gallery page updates when the owner changes a piece.
 - **Page**: `index.html` shows the gallery, the address to connect, and example questions that call the real connection.

@@ -48,7 +48,7 @@ const TOOLS = [
     name: "get_piece",
     title: "Learn about one print",
     description:
-      "Everything about one print: the story behind it, technique, colours, paper, size, edition size, year, price, prints left, its questions and answers, the image link and the purchase link. Use when someone wants to learn about a specific print.",
+      "Everything about one print: the artist, the concept and the story behind it, whether it is physical or digital, exact dimensions, the date it was made, any auction date, technique, colours, paper, size, edition size, year, price, prints left, its questions and answers, the image link and the purchase link. Use when someone wants to learn about a specific print.",
     inputSchema: {
       type: "object",
       properties: { piece: { type: "string", description: "The print's title or part of it, such as 'Low Tide No. 2' or 'harbour'." } },
@@ -60,7 +60,7 @@ const TOOLS = [
     name: "check_availability",
     title: "Check price and stock",
     description:
-      "The current price, how many prints are left in the edition, when the listing last changed, and where to buy. Use for quick checks such as 'is it still available?', 'how many are left?' or 'where can I buy it?'. Always call this again rather than reusing an earlier answer.",
+      "The current price, how many prints are left in the edition, when the listing last changed, where to buy, and the auction date if there is one. Use for quick checks such as 'is it still available?', 'how many are left?' or 'where can I buy it?'. Always call this again rather than reusing an earlier answer.",
     inputSchema: {
       type: "object",
       properties: { piece: { type: "string", description: "The print's title or part of it." } },
@@ -90,6 +90,12 @@ async function db(path: string): Promise<any[]> {
 
 const imageUrl = (p: any) => `${SITE_URL}/art/${p.image_path}`;
 const pageUrl = (p: any) => `${SITE_URL}/#${p.slug}`;
+const dims = (p: any) =>
+  p.format === "digital"
+    ? `Digital piece${p.digital_file ? ` (${p.digital_file})` : ""}`
+    : [p.width_cm, p.height_cm, p.depth_cm].filter((n: any) => n != null).join(" x ") + " cm";
+const auction = (p: any) =>
+  p.auction_at ? `Auction: opens ${p.auction_at}${p.auction_url ? ` at ${p.auction_url}` : ""}` : "";
 const stock = (p: any) =>
   p.remaining === 0 ? `Sold out (edition of ${p.edition_size})` : `${p.remaining} left of ${p.edition_size}`;
 
@@ -127,7 +133,7 @@ async function findPieces(args: any): Promise<string> {
     const words = String(args.search).toLowerCase().split(/[^a-z0-9]+/).filter((w: string) => w.length > 1);
     const scored = pieces
       .map((p) => {
-        const hay = `${p.title} ${p.series} ${p.technique} ${p.colours} ${p.short_description} ${p.story}`.toLowerCase();
+        const hay = `${p.title} ${p.series} ${p.technique} ${p.colours} ${p.short_description} ${p.concept ?? ""} ${p.story} ${p.format} ${p.artist_name ?? ""}`.toLowerCase();
         return { p, score: words.filter((w: string) => hay.includes(w)).length };
       })
       .filter((x) => x.score > 0)
@@ -139,7 +145,7 @@ async function findPieces(args: any): Promise<string> {
   }
   const lines = pieces.map(
     (p) =>
-      `- ${p.title} (${p.series}, ${p.year}). ${p.price_usd} USD. ${stock(p)}. ${p.technique}, ${p.size_cm} cm. ${p.short_description}\n  Image: ${imageUrl(p)}\n  On the studio page: ${pageUrl(p)}`,
+      `- ${p.title} (${p.series}, ${p.year}). ${p.price_usd} USD. ${stock(p)}. ${p.technique}, ${dims(p)}. ${p.short_description}\n  Image: ${imageUrl(p)}\n  On the studio page: ${pageUrl(p)}`,
   );
   return `${pieces.length} of the studio's ${total} prints match. Read live from the studio database just now.\n\n${lines.join("\n")}`;
 }
@@ -150,24 +156,29 @@ async function getPiece(args: any): Promise<string> {
   if (!p) return notSure(name, others);
   const faqs = await db(`faqs?select=question,answer&piece_slug=eq.${encodeURIComponent(p.slug)}`);
   const faqText = faqs.length ? `\n\nQuestions about this print:\n${faqs.map((f) => `Q: ${f.question}\nA: ${f.answer}`).join("\n")}` : "";
-  return `${p.title}
+  return `${p.product_name ?? p.title}
+Title: ${p.title}
+Artist: ${p.artist_name ?? "the studio's artist"}
 Series: ${p.series} (${p.year})
+Format: ${p.format === "digital" ? "Digital" : "Physical"}
+Made on: ${p.created_on ?? p.year}
 Price: ${p.price_usd} USD
 Availability: ${stock(p)}
 Technique: ${p.technique}
 Colours: ${p.colours}
-Paper: ${p.paper}
-Size: ${p.size_cm} cm
+${p.paper ? `Paper: ${p.paper}\n` : ""}Dimensions: ${dims(p)}
 Signed and numbered by hand.
 
 About it: ${p.short_description}
+
+The concept: ${p.concept ?? "Not written down yet."}
 
 The story: ${p.story}${faqText}
 
 Image: ${imageUrl(p)}
 On the studio page: ${pageUrl(p)}
 To buy: ${p.remaining === 0 ? "This edition is sold out. Email the studio to join the waiting list." : p.purchase_url}
-Listing last changed: ${p.updated_at}. Read live from the studio database just now.`;
+${auction(p) ? auction(p) + "\n" : ""}Listing last changed: ${p.updated_at}. Read live from the studio database just now.`;
 }
 
 async function checkAvailability(args: any): Promise<string> {
@@ -176,7 +187,7 @@ async function checkAvailability(args: any): Promise<string> {
   if (!p) return notSure(name, others);
   return `${p.title}: ${p.price_usd} USD. ${stock(p)}.
 ${p.remaining === 0 ? "This edition is sold out and will not be reprinted. Email the studio to join the waiting list." : `To buy: ${p.purchase_url}`}
-Listing last changed: ${p.updated_at}. Read live from the studio database at ${new Date().toISOString()}.`;
+${auction(p) ? auction(p) + "\n" : ""}Listing last changed: ${p.updated_at}. Read live from the studio database at ${new Date().toISOString()}.`;
 }
 
 async function aboutStudio(): Promise<string> {
