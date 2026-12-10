@@ -76,6 +76,27 @@
   .badge.out { border-color: var(--line); color: var(--dim); text-decoration: line-through; }
   .empty { grid-column: 1 / -1; background: var(--bg); color: var(--soft); padding: 50px 0; text-align: center; }
 
+  section.preview { padding: 64px 0 0; text-align: center; }
+  .lede.wide { margin: 22px auto 34px; max-width: 46em; }
+  .doors { display: grid; grid-template-columns: 1fr auto 1fr; border: 1px solid var(--line); text-align: left; }
+  .door { display: flex; flex-direction: column; }
+  .door .tile-top { padding: 14px 18px 0; align-items: center; }
+  .tag { border: 1px solid var(--line-2); border-radius: 999px; padding: 3px 9px; color: var(--ink); }
+  .door h3 { font: 300 34px/1 var(--sans); text-transform: uppercase; letter-spacing: -0.04em; margin: 40px 18px 12px; }
+  .door p { margin: 0 18px 14px; font-size: 14.5px; color: #b9b9b5; }
+  .door ul { list-style: none; margin: 0 18px 18px; padding: 0; font: 12px/1.5 var(--mono); color: var(--ink); flex: 1; }
+  .door li { border-top: 1px solid var(--line); padding: 8px 0; }
+  .state { border-top: 1px solid var(--line); padding: 12px 18px; font: 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--dim); display: flex; align-items: center; gap: 9px; }
+  .state.on { color: var(--ink); }
+  .core { border-left: 1px solid var(--line); border-right: 1px solid var(--line); display: flex; align-items: center; gap: 14px; padding: 0 18px; color: var(--soft); font-size: 20px; }
+  .db { border: 1px solid var(--ink); border-radius: 50%; width: 170px; height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; }
+  .db b { font: 300 24px/1 var(--sans); text-transform: uppercase; letter-spacing: -0.04em; color: var(--ink); }
+  .db small { font: 9.5px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--soft); max-width: 12em; }
+  @media (max-width: 860px) {
+    .doors { grid-template-columns: 1fr; }
+    .core { border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); justify-content: center; padding: 18px; }
+    .core span { transform: rotate(90deg); }
+  }
   section.why { margin-top: 56px; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); counter-reset: w; }
   .why > div { padding: 22px 24px 34px 0; counter-increment: w; }
   .why > div + div { padding-left: 24px; border-left: 1px solid var(--line); }
@@ -176,7 +197,7 @@
 <div class="wrap">
   <header class="top">
     <div class="brand">Halden Print Studio <small>limited-edition prints by Ines Halden</small></div>
-    <nav><a href="#connect">Connect to your AI chat</a><a href="#chat">In your chat</a><a href="#prints">Prints</a><a href="#why">Why</a></nav>
+    <nav><a href="#connect">Connect to your AI chat</a><a href="#chat">In your chat</a><a href="#prints">Prints</a><a href="#how">How it works</a></nav>
   </header>
 
   <section class="art-head">
@@ -228,6 +249,33 @@
       <div class="live"><span class="dot" id="live-dot"></span><span id="live-text">Loading from the studio database…</span></div>
     </div>
     <div class="grid" id="grid"><div class="empty">Loading the prints…</div></div>
+  </section>
+
+  <section class="preview" id="how">
+    <div class="eyebrow">A preview</div>
+    <h2 class="big">One database.<br>Two doors.</h2>
+    <p class="lede wide">This studio is a preview of how a creative artist can use Supabase and MCP. MCP is the standard way an AI chat tool connects to an outside service. The artist keeps every piece in one Supabase database. The artist and the customer each reach it from their own AI chat, through a different door.</p>
+    <div class="doors">
+      <div class="door">
+        <div class="tile-top"><span>Door 1 · the artist</span><span class="tag">Private</span></div>
+        <h3>Internal connection</h3>
+        <p>Signed in, and only for the artist. From their own AI chat they can read and change the studio: “Low Tide No. 2 just sold, take one off the stock”, or “add my new print at $90”.</p>
+        <ul><li>Sign-in required</li><li>Can read and change</li><li>Supabase offers its own MCP server for this</li></ul>
+        <div class="state">Not part of this demo yet</div>
+      </div>
+      <div class="core">
+        <span>→</span>
+        <div class="db"><b>Supabase</b><small>pieces · stories · prices · stock</small></div>
+        <span>←</span>
+      </div>
+      <div class="door">
+        <div class="tile-top"><span>Door 2 · the customer</span><span class="tag">Public</span></div>
+        <h3>External connection</h3>
+        <p>An address the artist shares on their website and social profiles. Customers add it once to their AI chat and ask about any piece: the story, the concept, the size, the price, how many are left and where to buy.</p>
+        <ul><li>No sign-in</li><li>Read-only: nobody can change or buy</li><li>Always the latest, because it reads the same database</li></ul>
+        <div class="state on"><span class="dot on"></span>Live in this demo</div>
+      </div>
+    </div>
   </section>
 
   <section class="why" id="why">
