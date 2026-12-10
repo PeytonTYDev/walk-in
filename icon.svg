@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#23211e"/><rect x="14" y="12" width="36" height="40" fill="#f6f1e7"/><path d="M14 34 Q 24 29 32 34 T 50 34 V 52 H 14 Z" fill="#1f8a8a"/><circle cx="40" cy="23" r="6" fill="#f0624d"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<defs>
+<filter id="w" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="22" xChannelSelector="R" yChannelSelector="G"/></filter>
+<clipPath id="c"><rect width="64" height="64" rx="14"/></clipPath>
+</defs>
+<g clip-path="url(#c)">
+<rect width="64" height="64" fill="#050505"/>
+<g filter="url(#w)" fill="none" stroke-linecap="round">
+<path d="M-6 44 C 12 18, 30 58, 46 30 S 66 10, 76 22" stroke="#f4f4f2" stroke-width="13"/>
+<path d="M-8 22 C 10 4, 26 30, 40 12 S 60 -2, 72 6" stroke="#8d8d89" stroke-width="5"/>
+<path d="M-4 62 C 16 46, 34 70, 52 50 S 70 44, 76 50" stroke="#5c5c59" stroke-width="6"/>
+</g>
+</g>
+</svg>
