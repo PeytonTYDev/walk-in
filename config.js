@@ -3,4 +3,4 @@
 
 export const SUPABASE_URL = "https://yxqvmdntfduaikhtravt.supabase.co";
 export const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_ZCfURrfuUB4i6fT8tXa0rw__GHOWZgp";
-export const MCP_URL = SUPABASE_URL ? `${SUPABASE_URL}/functions/v1/mcp` : "";
+export const MCP_URL = SUPABASE_URL ? `${SUPABASE_URL}/functions/v1/walk-in` : "";
