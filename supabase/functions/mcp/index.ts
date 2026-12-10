@@ -14,7 +14,7 @@ const READ_KEY =
   "";
 const SITE_URL = (Deno.env.get("SITE_URL") ?? "https://ask-the-studio.vercel.app").replace(/\/$/, "");
 
-const SERVER_INFO = { name: "ask-the-studio", title: "Halden Print Studio", version: "1.0.0" };
+const SERVER_INFO = { name: "walk-in", title: "Halden Print Studio", version: "1.0.0" };
 const SUPPORTED_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
 const INSTRUCTIONS = `This is the public connection to Halden Print Studio, a small studio where the artist Ines Halden makes limited-edition risograph and screen prints. It is a demo with invented data.
