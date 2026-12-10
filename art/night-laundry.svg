@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="800" height="1000">
+<defs><filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.09 0"/></filter></defs>
+<rect width="400" height="500" fill="#f4efe4"/>
+<rect x="24" y="24" width="352" height="452" fill="#5a3f8c"/><circle cx="300" cy="100" r="22" fill="#d8402f"/><path d="M24 170 Q 200 215 376 160" stroke="#f4efe4" stroke-width="2" fill="none"/><path d="M60 188 h62 l-2.2 167 q-31 14 -62 0 Z" fill="#f4efe4" opacity="0.87"/><path d="M138 198.96657673478478 h62 l2.2 155 q-31 14 -62 0 Z" fill="#f4efe4" opacity="0.95"/><path d="M216 201.63386683229473 h62 l2.2 156 q-31 14 -62 0 Z" fill="#f4efe4" opacity="0.84"/><path d="M294 193.9833183232736 h62 l2.9 165 q-31 14 -62 0 Z" fill="#f4efe4" opacity="0.86"/><rect x="24" y="420" width="352" height="56" fill="#3c2a61"/>
+<rect width="400" height="500" filter="url(#g)"/>
+</svg>
