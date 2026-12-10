@@ -80,10 +80,10 @@ The connection has five tools:
 
 The page at the top of this README is what the artist would link to. It has:
 
+- a header drawn as ink marbling, with the studio's prints in a row beneath it;
 - the connection address with a copy button and the three steps to add it;
-- a chat walkthrough that calls the real connection and shows the answers a customer would get, with pictures;
 - the gallery, read live from the database. Clicking a print opens its full listing: description, concept, story, details, questions and answers, and where to buy. The listing is read from Supabase each time it opens;
-- a short explanation of the two doors and of the project.
+- at the bottom, a walkthrough of the project in five steps: why, how it works (one database, two doors), a chat walkthrough that calls the real connection, real Claude screenshots, and what was built with Supabase.
 
 ## How the owner uses it
 
