@@ -311,3 +311,6 @@ values ('art', 'art', true, 5242880, array['image/svg+xml', 'image/png', 'image/
 on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
 comment on column public.pieces.image_path is 'File name of the product image in the public Storage bucket "art".';
+-- The prints were redrawn in an abstract ink style. The new files sit in the
+-- "v2" folder of the "art" bucket, so nobody is shown an old cached picture.
+update public.pieces set image_path = 'v2/' || slug || '.svg' where image_path not like 'v2/%';

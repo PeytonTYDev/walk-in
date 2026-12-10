@@ -11,78 +11,92 @@ function rng(seed) {
   return () => ((s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296);
 }
 
-const wrap = (w, h, bg, body) =>
+// Every print is drawn the same way: flat shapes in the print's own colours,
+// then pushed around like wet ink (warp), softened (blur), given uneven tone
+// (wash) and paper grain. m is the paper border, k how far the ink moves.
+const wrap = (w, h, m, k, seed, body, glow = "") =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w * 2}" height="${h * 2}">
-<defs><filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.09 0"/></filter></defs>
-<rect width="${w}" height="${h}" fill="${bg}"/>
-${body}
+<defs>
+<filter id="warp" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="${(3.2 / w).toFixed(4)}" numOctaves="3" seed="${seed}"/><feDisplacementMap in="SourceGraphic" scale="${k}" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="${(w / 500).toFixed(2)}"/></filter>
+<filter id="soft" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${(w / 16).toFixed(1)}"/></filter>
+<filter id="wash" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="${(1.6 / w).toFixed(4)}" numOctaves="4" seed="${seed + 7}"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.5 0 0 0 -0.52"/></filter>
+<filter id="g"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.2 0"/></filter>
+<clipPath id="in"><rect x="${m}" y="${m}" width="${w - 2 * m}" height="${h - 2 * m}"/></clipPath>
+</defs>
+<rect width="${w}" height="${h}" fill="${paper}"/>
+<g clip-path="url(#in)">
+<g filter="url(#warp)">${body}</g>
+${glow}
+<rect width="${w}" height="${h}" filter="url(#wash)" style="mix-blend-mode:soft-light"/>
+</g>
 <rect width="${w}" height="${h}" filter="url(#g)"/>
 </svg>
 `;
 
 const paper = "#f4efe4";
+const orb = (x, y, r, c, o = 0.6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${o}" filter="url(#soft)"/>`;
 
 function tide(sea, sand, sun, sunY, seed) {
   const r = rng(seed);
-  let b = `<rect x="24" y="24" width="252" height="352" fill="${sand}"/>`;
+  let b = `<rect x="-40" y="-40" width="380" height="480" fill="${sand}"/>`;
   for (let i = 0; i < 7; i++) {
     const y = 150 + i * 30;
-    const a = 6 + r() * 8;
-    const o = 0.95 - i * 0.11;
-    b += `<path d="M24 ${y} Q 90 ${y - a} 150 ${y} T 276 ${y} V 376 H 24 Z" fill="${sea}" opacity="${o.toFixed(2)}" style="mix-blend-mode:multiply"/>`;
+    const a = 10 + r() * 16;
+    const o = 0.3 + i * 0.1;
+    b += `<path d="M-40 ${y} Q 60 ${y - a} 150 ${y} T 340 ${y} V 440 H -40 Z" fill="${sea}" opacity="${o.toFixed(2)}" style="mix-blend-mode:multiply"/>`;
   }
-  b += `<circle cx="${190 + r() * 20}" cy="${sunY}" r="30" fill="${sun}" style="mix-blend-mode:multiply"/>`;
-  return wrap(300, 400, paper, b);
+  const sx = 190 + r() * 20;
+  b += `<circle cx="${sx}" cy="${sunY}" r="32" fill="${sun}"/>`;
+  return wrap(300, 400, 20, 46, seed * 3, b, orb(sx, sunY, 44, sun, 0.45) + orb(70, 330, 60, sea, 0.5));
 }
 
 function harbour() {
-  let b = `<rect x="30" y="30" width="440" height="640" fill="#5d7389"/>`;
+  let b = `<rect x="-60" y="-60" width="620" height="820" fill="#5d7389"/>`;
   for (let i = 0; i < 9; i++)
-    b += `<rect x="30" y="${330 + i * 38}" width="440" height="14" fill="#f4efe4" opacity="${(0.1 + i * 0.03).toFixed(2)}"/>`;
-  b += `<path d="M30 250 L470 205 L470 300 L30 330 Z" fill="#b4472b" style="mix-blend-mode:multiply"/>`;
-  b += `<path d="M30 250 L470 205 L470 222 L30 266 Z" fill="#f4efe4" opacity="0.18"/>`;
-  return wrap(500, 700, paper, b);
+    b += `<rect x="-60" y="${340 + i * 38}" width="620" height="${10 + i * 2}" fill="#f4efe4" opacity="${(0.1 + i * 0.03).toFixed(2)}"/>`;
+  b += `<path d="M-60 262 L560 196 L560 306 L-60 344 Z" fill="#b4472b"/>`;
+  b += `<path d="M-60 262 L560 196 L560 218 L-60 282 Z" fill="#e0703f" opacity="0.6"/>`;
+  b += `<path d="M-60 344 L560 306 L560 330 L-60 372 Z" fill="#2c3a4a" opacity="0.45"/>`;
+  return wrap(500, 700, 30, 70, 21, b, orb(380, 120, 110, "#9fb4c7", 0.5) + orb(110, 600, 120, "#33465a", 0.55) + orb(260, 270, 70, "#d9562f", 0.35));
 }
 
 function bus() {
-  let b = `<rect x="18" y="18" width="174" height="264" fill="#2f2f33"/>`;
-  b += `<rect x="18" y="210" width="174" height="72" fill="#232326"/>`;
-  b += `<rect x="52" y="120" width="120" height="70" rx="8" fill="#3d3d42"/>`;
-  b += `<rect x="62" y="130" width="30" height="28" fill="#4a4a50"/><rect x="98" y="130" width="30" height="28" fill="#ffe14a"/><rect x="134" y="130" width="30" height="28" fill="#4a4a50"/>`;
-  b += `<circle cx="113" cy="147" r="6" fill="#2f2f33"/><rect x="108" y="152" width="10" height="6" fill="#2f2f33"/>`;
-  b += `<circle cx="78" cy="192" r="9" fill="#18181a"/><circle cx="148" cy="192" r="9" fill="#18181a"/>`;
-  b += `<path d="M98 158 L128 158 L150 282 L76 282 Z" fill="#ffe14a" opacity="0.13"/>`;
-  return wrap(210, 300, paper, b);
+  let b = `<rect x="-30" y="-30" width="270" height="360" fill="#2a2a2e"/>`;
+  b += `<rect x="-30" y="212" width="270" height="120" fill="#1c1c1f"/>`;
+  b += `<rect x="40" y="108" width="140" height="92" rx="18" fill="#3e3e45"/>`;
+  b += `<path d="M94 158 L132 158 L160 330 L66 330 Z" fill="#ffe14a" opacity="0.22"/>`;
+  b += `<rect x="94" y="124" width="38" height="36" rx="4" fill="#ffe14a"/>`;
+  b += `<circle cx="113" cy="145" r="6.5" fill="#2a2a2e"/><rect x="107" y="150" width="12" height="10" fill="#2a2a2e"/>`;
+  return wrap(210, 300, 16, 26, 33, b, orb(113, 142, 26, "#ffe14a", 0.4) + orb(113, 250, 30, "#ffe14a", 0.16) + orb(40, 60, 40, "#4c4c58", 0.5));
 }
 
 function bakery() {
-  let b = `<rect x="18" y="18" width="174" height="264" fill="#35323a"/>`;
-  b += `<rect x="18" y="200" width="174" height="82" fill="#f2a7b5"/>`;
-  b += `<rect x="80" y="90" width="50" height="110" fill="#ff8a2b"/>`;
-  b += `<path d="M80 200 L130 200 L180 282 L40 282 Z" fill="#ff8a2b" opacity="0.75" style="mix-blend-mode:multiply"/>`;
-  b += `<rect x="72" y="80" width="66" height="8" fill="#f4efe4" opacity="0.7"/>`;
-  b += `<rect x="30" y="60" width="28" height="36" fill="#444049"/><rect x="152" y="60" width="28" height="36" fill="#444049"/>`;
-  return wrap(210, 300, paper, b);
+  let b = `<rect x="-30" y="-30" width="270" height="360" fill="#35323a"/>`;
+  b += `<rect x="-30" y="200" width="270" height="130" fill="#f2a7b5"/>`;
+  b += `<rect x="24" y="52" width="34" height="44" fill="#211f25"/><rect x="152" y="52" width="34" height="44" fill="#211f25"/>`;
+  b += `<path d="M80 200 L130 200 L200 330 L20 330 Z" fill="#ff8a2b" opacity="0.8" style="mix-blend-mode:multiply"/>`;
+  b += `<rect x="80" y="92" width="50" height="110" fill="#ff8a2b"/>`;
+  return wrap(210, 300, 16, 30, 40, b, orb(105, 150, 34, "#ffb25e", 0.55) + orb(105, 250, 40, "#ff8a2b", 0.3) + orb(180, 30, 40, "#4b4654", 0.5));
 }
 
 function laundry() {
   const r = rng(11);
-  let b = `<rect x="24" y="24" width="352" height="452" fill="#5a3f8c"/>`;
+  let b = `<rect x="-50" y="-50" width="500" height="600" fill="#5a3f8c"/>`;
+  b += `<rect x="-50" y="420" width="500" height="130" fill="#3c2a61"/>`;
   b += `<circle cx="300" cy="100" r="22" fill="#d8402f"/>`;
-  b += `<path d="M24 170 Q 200 215 376 160" stroke="#f4efe4" stroke-width="2" fill="none"/>`;
+  b += `<path d="M-50 168 Q 200 218 450 156" stroke="#f4efe4" stroke-width="2.5" fill="none"/>`;
   for (let i = 0; i < 4; i++) {
     const x = 60 + i * 78;
     const y = 180 + Math.sin(i * 0.9) * 14 + 8;
     const h = 150 + r() * 70;
     b += `<path d="M${x} ${y} h62 l${(r() * 10 - 5).toFixed(1)} ${h.toFixed(0)} q-31 14 -62 0 Z" fill="#f4efe4" opacity="${(0.82 + r() * 0.15).toFixed(2)}"/>`;
   }
-  b += `<rect x="24" y="420" width="352" height="56" fill="#3c2a61"/>`;
-  return wrap(400, 500, paper, b);
+  return wrap(400, 500, 24, 44, 52, b, orb(300, 100, 34, "#d8402f", 0.4) + orb(90, 90, 90, "#7d5fb8", 0.55) + orb(330, 400, 80, "#2c1d4d", 0.5));
 }
 
 function rain() {
   const r = rng(30);
-  let b = "";
+  let b = `<rect x="-40" y="-40" width="380" height="480" fill="#ece7dc"/>`;
   for (let d = 0; d < 30; d++) {
     const col = d % 10;
     const row = Math.floor(d / 10);
@@ -91,23 +105,23 @@ function rain() {
     const amt = d === 13 ? 9 : Math.floor(r() * r() * 9);
     b += `<rect x="${x.toFixed(1)}" y="${base}" width="16" height="2" fill="#8a8f96"/>`;
     for (let k = 0; k < amt; k++)
-      b += `<rect x="${x.toFixed(1)}" y="${base - 10 - k * 10}" width="16" height="7" rx="3.5" fill="#2f63c9" opacity="${(0.55 + r() * 0.45).toFixed(2)}" style="mix-blend-mode:multiply"/>`;
+      b += `<rect x="${(x - 1).toFixed(1)}" y="${base - 13 - k * 10}" width="18" height="12" rx="6" fill="#2f63c9" opacity="${(0.55 + r() * 0.45).toFixed(2)}" style="mix-blend-mode:multiply"/>`;
   }
-  return wrap(300, 400, paper, b);
+  return wrap(300, 400, 20, 11, 60, b, orb(200, 120, 70, "#2f63c9", 0.13) + orb(90, 320, 60, "#8a8f96", 0.2));
 }
 
 function wind() {
   const r = rng(5);
-  let b = "";
+  let b = `<rect x="-50" y="-50" width="500" height="600" fill="#efe9db"/>`;
   for (let row = 0; row < 13; row++) {
     const lean = 4 + row * 3.6;
     const y = 80 + row * 30;
     for (let i = 0; i < 26; i++) {
       const x = 44 + i * 12 + r() * 4;
-      b += `<path d="M${x.toFixed(1)} ${y} l${lean.toFixed(1)} ${(-24 + row * 1.5).toFixed(1)}" stroke="#2f7d4f" stroke-width="3" stroke-linecap="round" opacity="${(0.6 + r() * 0.4).toFixed(2)}"/>`;
+      b += `<path d="M${x.toFixed(1)} ${y} l${lean.toFixed(1)} ${(-24 + row * 1.5).toFixed(1)}" stroke="#2f7d4f" stroke-width="${(3 + row * 0.25).toFixed(1)}" stroke-linecap="round" opacity="${(0.6 + r() * 0.4).toFixed(2)}"/>`;
     }
   }
-  return wrap(400, 500, paper, b);
+  return wrap(400, 500, 24, 14, 71, b, orb(300, 400, 90, "#2f7d4f", 0.14) + orb(110, 110, 80, "#c9d8b8", 0.3));
 }
 
 const pieces = {
