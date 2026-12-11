@@ -28,6 +28,7 @@ The studio (Halden Print Studio), the artist and the prints are invented demo da
 | **Live page** | https://walk-in-studio.vercel.app |
 | **Code (public)** | https://github.com/PeytonTYDev/walk-in |
 | **Entry and voting page** | https://supabase.com/builderday/city/seoul/p/walk-in-visit-an-artist-s-studio-from-y |
+| **A real Claude chat** | https://claude.ai/share/bf2227fb-eb65-4816-b6c8-f777955c1ea9 (a full chat with the connector, shared from Claude) |
 | **Connection address** | `https://yxqvmdntfduaikhtravt.supabase.co/functions/v1/walk-in` |
 | **Status** | Working demo. The studio, the artist and the prints are invented. The database and the connection are real. |
 
@@ -36,6 +37,8 @@ The studio (Halden Print Studio), the artist and the prints are invented demo da
 ## In a real Claude chat
 
 Screenshots from Claude with the studio's connection added, taken on the day.
+
+Read a whole conversation: [a real Claude chat with the connector](https://claude.ai/share/bf2227fb-eb65-4816-b6c8-f777955c1ea9).
 
 Asking what the studio can do. Claude calls the welcome guide and shows the featured prints:
 
