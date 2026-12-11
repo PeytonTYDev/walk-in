@@ -40,6 +40,8 @@ Screenshots from Claude with the studio's connection added, taken on the day.
 
 Read a whole conversation: [a real Claude chat with the connector](https://claude.ai/share/bf2227fb-eb65-4816-b6c8-f777955c1ea9).
 
+### On the day
+
 Asking what the studio can do. Claude calls the welcome guide and shows the featured prints:
 
 ![Claude showing the studio's featured prints with prices and stock, then explaining what you can ask](screens/claude-welcome.jpg)
@@ -47,6 +49,46 @@ Asking what the studio can do. Claude calls the welcome guide and shows the feat
 Asking for the story behind one print:
 
 ![Claude showing the First Bus print with its price, stock and concept, then telling its story](screens/claude-first-bus.jpg)
+
+### A full conversation, question by question
+
+Nine questions in one Claude chat with the connector added, captured on 11 December 2026, the day after the event. Each picture is one question and its whole answer.
+
+**1. “Show me Halden Print Studio.”** The welcome guide (`start_here`): featured prints with live price and stock, then questions to try.
+
+![“Show me Halden Print Studio.” Claude's answer](screens/chat/01-welcome-show-me-the-studio.jpg)
+
+**2. “What prints do you have under 100 dollars?”** Browsing by budget (`find_pieces`): five prints in the picture panel, and advice on which sells fastest.
+
+![“What prints do you have under 100 dollars?” Claude's answer](screens/chat/02-prints-under-100-dollars.jpg)
+
+**3. “Tell me the story of Low Tide 2.”** One piece in full (`get_piece`): picture, concept, story and the buy link.
+
+![“Tell me the story of Low Tide 2.” Claude's answer](screens/chat/03-story-of-low-tide-no-2.jpg)
+
+**4. “How big is Harbour Wall, and will it fit a standard frame?”** Details a buyer needs: size, framing advice, price, stock and the artist's proof auction.
+
+![“How big is Harbour Wall, and will it fit a standard frame?” Claude's answer](screens/chat/04-harbour-wall-size-and-frame.jpg)
+
+**5. “How many Low Tide 2 are left, and where can I buy it?”** The live stock number (`check_availability`): 3 of 40, with the link.
+
+![“How many Low Tide 2 are left, and where can I buy it?” Claude's answer](screens/chat/05-how-many-left-and-where-to-buy.jpg)
+
+**6. “Can I still get Night Laundry?”** A sold-out edition: never reprinted, the waiting list, and a shipping tip.
+
+![“Can I still get Night Laundry?” Claude's answer](screens/chat/06-sold-out-night-laundry.jpg)
+
+**7. “What is the difference between Low Tide 1 and 2?”** Comparing two pieces: time of day, colour, idea and stock.
+
+![“What is the difference between Low Tide 1 and 2?” Claude's answer](screens/chat/07-low-tide-1-vs-2.jpg)
+
+**8. “I want two prints as a gift for under $150. What would you pair, and what is the shipping?”** The AI reasoning over live data: a matched pair for $90, free shipping on two, and links to buy.
+
+![“I want two prints as a gift for under $150. What would you pair, and what is the shipping?” Claude's answer](screens/chat/08-gift-pair-under-150.jpg)
+
+**9. “Who is the artist, and can I visit the studio?”** The studio itself (`about_studio`): the artist, how she works, and visits by appointment.
+
+![“Who is the artist, and can I visit the studio?” Claude's answer](screens/chat/09-the-artist-and-studio-visit.jpg)
 
 ---
 
