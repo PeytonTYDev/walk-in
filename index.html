@@ -398,16 +398,19 @@
       <figure><img src="/screens/claude-first-bus.jpg" width="1600" height="1470" alt="Claude showing the First Bus print with its price, stock and concept, then telling its story" loading="lazy"><figcaption>“Tell me more on the First Bus story.” Claude shows the print and tells its story.</figcaption></figure>
     </div>
 
-    <div class="step"><span>05</span>What we built today, with Supabase</div>
+    <div class="step"><span>05</span>What we built today: the tech stack</div>
     <ul class="feats">
-      <li><b>Database</b> Postgres tables for the studio, the pieces and the questions people ask.</li>
+      <li><b>MCP server</b> MCP is the standard way an AI chat tool connects to an outside service. Ours is written by hand with no MCP library and keeps no session. It offers five tools, three starting prompts and instructions for the AI, so it works in any chat tool that accepts a custom connector.</li>
+      <li><b>Picture panel</b> An MCP App, an extension of MCP. The connection serves a small page that the chat tool shows next to the answer, with each print's picture, price and stock. Tools without it still get text and image links.</li>
+      <li><b>Edge Functions</b> The MCP server runs as one Supabase Edge Function, with no sign-in for customers. One file to deploy, nothing to keep running, right next to the data it reads.</li>
+      <li><b>Database</b> Supabase Postgres tables for the studio, the pieces and the questions people ask.</li>
       <li><b>Row Level Security</b> The public can only read. No rule allows a change.</li>
-      <li><b>Edge Functions</b> One small function is the MCP connection customers add to their AI chat. It also serves the welcome guide and the picture panel.</li>
       <li><b>Storage</b> The product images are files in a public bucket. The page, the listing pop-up and the chat picture panel all show them from there.</li>
       <li><b>Realtime</b> This page and an open listing update by themselves when the owner changes a piece.</li>
-      <li><b>Migrations</b> The database structure is kept in the project and applied with the Supabase CLI.</li>
+      <li><b>Migrations</b> Every database change is a file in the project, applied with the Supabase CLI.</li>
+      <li><b>The page</b> One HTML file with plain CSS and JavaScript, no build step, on Vercel. The header and the prints are ink marbling drawn by code.</li>
     </ul>
-    <p class="lede wide built">Built by Peyton in 90 minutes. The artist's private door is not part of this demo yet; here the owner edits the database directly. <a href="https://github.com/PeytonTYDev/walk-in">Read the source on GitHub</a>.</p>
+    <p class="lede wide built">Built by Peyton with Claude Code in 90 minutes. The artist's private door is not part of this demo yet; here the owner edits the database directly. <a href="https://github.com/PeytonTYDev/walk-in">Read the source on GitHub</a>.</p>
   </section>
 
   <dialog class="listing" id="listing" aria-labelledby="l-title">

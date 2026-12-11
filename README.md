@@ -93,16 +93,21 @@ The owner can also work from their own AI chat. Supabase offers its own signed-i
 
 Each piece is one row, a listing with: product name, title, description, concept, story, artist name, format (physical or digital), dimensions, price, stock, where to buy, the date it was made, an optional auction date, the file name of its image, and whether the studio features it in the welcome guide. Questions and answers about a piece sit in a second table, and the studio's own details (about, shipping, returns, contact) in a third.
 
-## Supabase features used
+## Tech stack
 
-| Feature | What it does here |
-|---|---|
-| **Database** (Postgres) | Tables for the studio, the pieces and the questions people ask |
-| **Row Level Security** | The public can only read. No rule allows a change |
-| **Edge Functions** | One small function, `walk-in`, is the MCP connection customers add to their AI chat. It also serves the welcome guide and the picture panel |
-| **Storage** | The product images are files in a public bucket, `art`. Each piece's `image_path` is its file name there. The page, the listing pop-up and the chat picture panel all show the images from this bucket |
-| **Realtime** | The studio page and an open listing update by themselves when the owner changes a piece |
-| **Migrations and CLI** | The database structure is kept in `supabase/migrations` and applied with the Supabase CLI |
+| Layer | What we used | Why |
+|---|---|---|
+| **MCP (Model Context Protocol)** | A remote MCP server, written by hand with no MCP library. It answers plain web requests (JSON-RPC over HTTP) and keeps no session. It offers five **tools**, three ready-made starting **prompts**, one **resource** (the picture panel), and **instructions** that tell the AI how to behave, including calling the welcome guide first | MCP is the standard way an AI chat tool connects to an outside service. Because of it, the studio works in any chat tool that accepts a custom connector (Claude, Claude Code, Cursor, VS Code) without a separate integration for each |
+| **Pictures in chat** | MCP Apps, an extension of MCP. The connection serves a small web page, and the chat tool shows it next to the answer with the piece data and images | Customers want to see the art, not read links. Tools that do not support it still get text and image links |
+| **MCP hosting** | Supabase Edge Function `walk-in` (Deno, TypeScript), deployed without sign-in | One file to deploy, nothing to keep running, and it sits next to the database it reads |
+| **Database** | Supabase Postgres: tables for the studio, the pieces and the questions people ask | One source of truth for the page and every customer's chat |
+| **Row Level Security** | Read-only rules for the public. No rule allows a change | Read-only by rule, not by convention |
+| **Storage** | The product images are files in a public bucket, `art`. Each piece's `image_path` is its file name there | One place for images; the page, the listing pop-up and the chat picture panel all show them from it |
+| **Realtime** | The studio page and an open listing update by themselves when the owner changes a piece | No refresh needed |
+| **Migrations and CLI** | The database structure is kept in `supabase/migrations` and applied with the Supabase CLI | Every database change is a file in the repo |
+| **The page** | One HTML file, plain CSS and JavaScript, WebGL for the header, hosted on Vercel | No build step; deploys in seconds |
+| **The art** | Ink marbling drawn on a canvas by code, exported with headless Chrome | No copied artwork; the same drawing as the page header |
+| **Built with** | Claude Code | |
 
 ## What is in this project
 
