@@ -29,7 +29,7 @@ The studio (Halden Print Studio), the artist and the prints are invented demo da
 | **Code (public)** | https://github.com/PeytonTYDev/walk-in |
 | **Entry and voting page** | https://supabase.com/builderday/city/seoul/p/walk-in-visit-an-artist-s-studio-from-y |
 | **A real Claude chat** | https://claude.ai/share/bf2227fb-eb65-4816-b6c8-f777955c1ea9 (a full chat with the connector, shared from Claude) |
-| **Connection address** | `https://yxqvmdntfduaikhtravt.supabase.co/functions/v1/walk-in` |
+| **Connection address** | `https://<your-project-ref>.supabase.co/functions/v1/walk-in` |
 | **Status** | Working demo. The studio, the artist and the prints are invented. The database and the connection are real. |
 
 ---
